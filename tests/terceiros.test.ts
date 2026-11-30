@@ -92,8 +92,19 @@ describe('terceirosService', () => {
     expect((await buscarTerceirosIndexado('17757566')).map((x) => x.codigo)).toEqual(['001234']);
     expect((await buscarTerceirosIndexado('LOGISTICA')).map((x) => x.codigo)).toEqual(['001234']);
 
+    // Multi-word search starting with stopword / short word
+    await salvarTerceiroManual({
+      codigo: '009999',
+      razaoSocial: 'COMERCIO DE PECAS BRASIL LTDA',
+      documentoOriginal: '22.333.444/0001-55',
+    });
+    expect(
+      (await buscarTerceirosIndexado('COMERCIO BRASIL')).map((x) => x.codigo),
+    ).toEqual(['009999']);
+
     const paged = await listarTerceirosPaginado(1, 50, 'ZAFER');
     expect(paged.total).toBe(1);
     expect(paged.itens[0].codigo).toBe('001234');
   });
 });
+

@@ -182,10 +182,14 @@ export async function gerarRelatorio(
     const titulos = await db.titulos.bulkGet([...new Set(parcelas.map((p) => p.tituloId))]);
     const tMap = new Map<string, Titulo>(titulos.filter((x): x is Titulo => Boolean(x)).map((x) => [x.id, x]));
 
+    let totalOriginal = 0;
+    let totalBaixado = 0;
     let totalPagar = 0;
     let totalReceber = 0;
     const linhas: RelatorioLinha[] = parcelas.map((p) => {
       const t = tMap.get(p.tituloId);
+      totalOriginal += p.valorCentavos;
+      totalBaixado += p.valorBaixadoCentavos;
       if (p.tipo === 'PAGAR') totalPagar += p.saldoCentavos;
       else totalReceber += p.saldoCentavos;
       return {
@@ -206,20 +210,21 @@ export async function gerarRelatorio(
       };
     });
 
+    const totalSaldo = totalPagar + totalReceber;
     return {
       tipo,
       titulo: 'Relatório 5 — Posição por Fornecedor',
       tituloAba: 'Posicao Fornecedor',
       colunas: ['Empresa', 'Carteira', 'Código', 'Fornecedor', 'NF', 'Fatura', 'Vencimento', 'Valor Original (R$)', 'Baixado (R$)', 'Saldo (R$)', 'Situação'],
       linhas,
-      totalCentavos: totalPagar - totalReceber,
+      totalCentavos: totalSaldo,
       linhaTotal: [
-        'TOTAIS (Saldo A Pagar / A Receber)',
+        'TOTAIS',
         '', '', '', '', '', '',
-        '',
-        centsToExcelNum(totalPagar),
-        centsToExcelNum(totalReceber),
-        '',
+        centsToExcelNum(totalOriginal),
+        centsToExcelNum(totalBaixado),
+        centsToExcelNum(totalSaldo),
+        `Pagar: ${centsToExcelNum(totalPagar).toFixed(2)} | Receber: ${centsToExcelNum(totalReceber).toFixed(2)}`,
       ],
     };
   }
@@ -268,3 +273,4 @@ export async function gerarRelatorio(
     linhaTotal: ['TOTAL', '', '', '', '', '', centsToExcelNum(totalCentavos), ''],
   };
 }
+

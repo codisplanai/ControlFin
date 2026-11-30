@@ -163,14 +163,16 @@ export async function buscarTerceirosIndexado(
   }
 
   if (norm.length >= 3 && results.size < limite) {
-    const firstWord = norm.split(/\s+/)[0];
-    if (firstWord && firstWord.length >= 3) {
+    const queryTokens = extractSearchTokens(raw);
+    const words = norm.split(/\s+/).filter(Boolean);
+    const anchorToken = queryTokens[0] ?? words.find((w) => w.length >= 3);
+    if (anchorToken) {
+      const scanLimit = words.length > 1 ? limite * 10 : limite * 2;
       const byToken = await db.terceiros
         .where('tokens')
-        .startsWith(firstWord)
-        .limit(limite * 2)
+        .startsWith(anchorToken)
+        .limit(scanLimit)
         .toArray();
-      const words = norm.split(/\s+/).filter(Boolean);
       const filtered =
         words.length > 1
           ? byToken.filter((t) => words.every((w) => t.nomeNormalizado.includes(w)))

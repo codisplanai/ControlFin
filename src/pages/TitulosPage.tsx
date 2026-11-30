@@ -803,3 +803,4 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
     </div>
   );
 }
+

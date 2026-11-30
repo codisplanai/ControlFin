@@ -73,3 +73,4 @@ export async function verifyDatabaseHealth(): Promise<{
     return { ok: false, error: message, persisted: null };
   }
 }
+

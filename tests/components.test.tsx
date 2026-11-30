@@ -4,6 +4,9 @@ import { db } from '../src/db/database';
 import { salvarTerceiroManual } from '../src/services/terceirosService';
 import { TerceiroCombobox } from '../src/components/ui/TerceiroCombobox';
 import { ConfirmDialog } from '../src/components/ui/ConfirmDialog';
+import { RelatoriosPage } from '../src/pages/RelatoriosPage';
+import { ImportacaoExcelPage } from '../src/pages/ImportacaoExcelPage';
+import { criarEmpresa } from '../src/services/empresasService';
 
 describe('UI primitives', () => {
   beforeEach(async () => {
@@ -64,4 +67,27 @@ describe('UI primitives', () => {
     );
     expect(screen.getByRole('button', { name: /processando/i })).toBeDisabled();
   });
+
+  it('clears previous-company report and syncs ImportacaoExcelPage when active company changes', async () => {
+    const e1 = await criarEmpresa({ codigo: '001', razaoSocial: 'DESING' });
+    const e2 = await criarEmpresa({ codigo: '002', razaoSocial: 'MERCADÃO' });
+
+    const { rerender, unmount } = render(<RelatoriosPage empresaAtiva={e1} />);
+    fireEvent.click(screen.getByRole('button', { name: /Gerar Relatório/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Total geral:/i)).toBeInTheDocument();
+    });
+    rerender(<RelatoriosPage empresaAtiva={e2} />);
+    expect(screen.queryByText(/Total geral:/i)).not.toBeInTheDocument();
+    unmount();
+
+    const { rerender: rerenderImp } = render(
+      <ImportacaoExcelPage empresas={[e1, e2]} empresaAtiva={e1} />,
+    );
+    const select = screen.getByRole('combobox') as HTMLSelectElement;
+    expect(select.value).toBe(e1.id);
+    rerenderImp(<ImportacaoExcelPage empresas={[e1, e2]} empresaAtiva={e2} />);
+    expect(select.value).toBe(e2.id);
+  });
 });
+

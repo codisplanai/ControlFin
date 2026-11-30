@@ -22,10 +22,12 @@ export function MoneyInput({
     valueCents > 0 ? formatCentsPlainBR(valueCents) : '',
   );
   const [focused, setFocused] = useState(false);
+  const [invalid, setInvalid] = useState(false);
 
   useEffect(() => {
     if (!focused) {
       setText(valueCents > 0 ? formatCentsPlainBR(valueCents) : '');
+      setInvalid(false);
     }
   }, [valueCents, focused]);
 
@@ -33,19 +35,26 @@ export function MoneyInput({
     setText(raw);
     const cleaned = raw.trim();
     if (!cleaned) {
+      setInvalid(false);
       onChangeCents(0);
       return;
     }
     try {
       const cents = parseMoneyToCents(cleaned);
-      if (cents >= 0) onChangeCents(cents);
+      if (cents >= 0) {
+        setInvalid(false);
+        onChangeCents(cents);
+      } else {
+        setInvalid(true);
+      }
     } catch {
-      // Aguarda usuário concluir digitação
+      setInvalid(true);
     }
   };
 
   const handleBlur = () => {
     setFocused(false);
+    setInvalid(false);
     setText(valueCents > 0 ? formatCentsPlainBR(valueCents) : '');
   };
 
@@ -61,11 +70,17 @@ export function MoneyInput({
         disabled={disabled}
         placeholder={placeholder}
         value={text}
+        aria-invalid={invalid}
         onFocus={() => setFocused(true)}
         onChange={(e) => handleChange(e.target.value)}
         onBlur={handleBlur}
-        className={`w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 py-2 text-right text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:bg-slate-100 ${className}`}
+        className={`w-full rounded-md border bg-white pl-9 pr-3 py-2 text-right text-sm tabular-nums text-slate-900 focus:outline-none focus:ring-1 disabled:bg-slate-100 ${
+          invalid
+            ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500'
+            : 'border-slate-300 focus:border-emerald-600 focus:ring-emerald-600'
+        } ${className}`}
       />
     </div>
   );
 }
+

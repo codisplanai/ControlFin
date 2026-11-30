@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BarChart3, Download, Play } from 'lucide-react';
 import type { Empresa, StatusParcela, Terceiro } from '../types/domain';
 import {
@@ -37,6 +37,11 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+
+  useEffect(() => {
+    setResultado(null);
+    setErro(null);
+  }, [empresaAtiva?.id]);
 
   const handleGerar = async () => {
     if (loading) return;

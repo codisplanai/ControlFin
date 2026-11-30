@@ -44,3 +44,4 @@ export function StatusBadge({ tipo, status, vencimento }: StatusBadgeProps) {
     </span>
   );
 }
+

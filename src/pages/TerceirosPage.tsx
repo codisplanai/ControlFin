@@ -166,6 +166,14 @@ export function TerceirosPage() {
         }
       };
 
+      worker.onerror = (err) => {
+        setPdfRunning(false);
+        setPdfMessage(`Erro no Worker do PDF: ${err.message || 'falha inesperada.'}`);
+        logSistema('ERROR', 'pdf-import', 'Worker crash no processamento do PDF', err.message);
+        worker.terminate();
+        workerRef.current = null;
+      };
+
       worker.postMessage({ type: 'START', buffer }, [buffer]);
     } catch (err) {
       setPdfRunning(false);
@@ -496,3 +504,4 @@ export function TerceirosPage() {
     </div>
   );
 }
+

@@ -64,3 +64,4 @@ self.onmessage = async (event: MessageEvent<ExcelWorkerRequest>) => {
     } satisfies ExcelWorkerResponse);
   }
 };
+

@@ -134,76 +134,80 @@ export async function atualizarTituloComParcelas(
 ): Promise<{ titulo: Titulo; parcelas: Parcela[] }> {
   validarTituloInput(input);
 
-  const [atual, qtdBaixas, terceiro] = await Promise.all([
-    db.titulos.get(tituloId),
-    db.baixas.where('tituloId').equals(tituloId).count(),
-    db.terceiros.get(input.terceiroCodigo.trim()),
-  ]);
-
-  if (!atual) throw new Error('Lançamento não encontrado.');
-  if (atual.status === 'CANCELADO') {
-    throw new Error('Não é possível editar um lançamento cancelado.');
-  }
-  if (qtdBaixas > 0) {
-    throw new Error(
-      'Este lançamento já possui baixas vinculadas. Estorne as baixas antes de alterar parcelas ou excluir.',
-    );
-  }
+  const terceiro = await db.terceiros.get(input.terceiroCodigo.trim());
   if (!terceiro) throw new Error('Fornecedor/terceiro não encontrado.');
 
-  const now = new Date().toISOString();
-  const tituloAtualizado: Titulo = {
-    ...atual,
-    terceiroCodigo: terceiro.codigo,
-    terceiroNomeSnapshot: terceiro.razaoSocial || '(Sem razão social)',
-    terceiroDocSnapshot: terceiro.documentoOriginal,
-    dataEmissao: input.dataEmissao,
-    numeroNf: input.numeroNf.trim(),
-    valorTotalCentavos: input.valorTotalCentavos,
-    qtdParcelas: input.parcelas.length,
-    observacoes: input.observacoes?.trim() || undefined,
-    atualizadoEm: now,
-  };
+  return db.transaction('rw', [db.titulos, db.parcelas, db.baixas], async () => {
+    const [atual, qtdBaixas] = await Promise.all([
+      db.titulos.get(tituloId),
+      db.baixas.where('tituloId').equals(tituloId).count(),
+    ]);
 
-  const novasParcelas: Parcela[] = input.parcelas.map((p, idx) => ({
-    id: crypto.randomUUID(),
-    tituloId,
-    empresaId: atual.empresaId,
-    tipo: atual.tipo,
-    terceiroCodigo: terceiro.codigo,
-    numeroFatura: p.numeroFatura.trim(),
-    ordem: idx + 1,
-    vencimento: p.vencimento,
-    valorCentavos: p.valorCentavos,
-    valorBaixadoCentavos: 0,
-    saldoCentavos: p.valorCentavos,
-    status: 'ABERTA',
-    criadoEm: now,
-    atualizadoEm: now,
-  }));
+    if (!atual) throw new Error('Lançamento não encontrado.');
+    if (atual.empresaId !== input.empresaId) {
+      throw new Error('Lançamento não pertence à empresa selecionada.');
+    }
+    if (atual.status === 'CANCELADO') {
+      throw new Error('Não é possível editar um lançamento cancelado.');
+    }
+    if (qtdBaixas > 0) {
+      throw new Error(
+        'Este lançamento já possui baixas vinculadas. Estorne as baixas antes de alterar parcelas ou excluir.',
+      );
+    }
 
-  await db.transaction('rw', [db.titulos, db.parcelas], async () => {
+    const now = new Date().toISOString();
+    const tituloAtualizado: Titulo = {
+      ...atual,
+      terceiroCodigo: terceiro.codigo,
+      terceiroNomeSnapshot: terceiro.razaoSocial || '(Sem razão social)',
+      terceiroDocSnapshot: terceiro.documentoOriginal,
+      dataEmissao: input.dataEmissao,
+      numeroNf: input.numeroNf.trim(),
+      valorTotalCentavos: input.valorTotalCentavos,
+      qtdParcelas: input.parcelas.length,
+      observacoes: input.observacoes?.trim() || undefined,
+      atualizadoEm: now,
+    };
+
+    const novasParcelas: Parcela[] = input.parcelas.map((p, idx) => ({
+      id: crypto.randomUUID(),
+      tituloId,
+      empresaId: atual.empresaId,
+      tipo: atual.tipo,
+      terceiroCodigo: terceiro.codigo,
+      numeroFatura: p.numeroFatura.trim(),
+      ordem: idx + 1,
+      vencimento: p.vencimento,
+      valorCentavos: p.valorCentavos,
+      valorBaixadoCentavos: 0,
+      saldoCentavos: p.valorCentavos,
+      status: 'ABERTA',
+      criadoEm: now,
+      atualizadoEm: now,
+    }));
+
     await db.titulos.put(tituloAtualizado);
     await db.parcelas.where('tituloId').equals(tituloId).delete();
     await db.parcelas.bulkAdd(novasParcelas);
-  });
 
-  return { titulo: tituloAtualizado, parcelas: novasParcelas };
+    return { titulo: tituloAtualizado, parcelas: novasParcelas };
+  });
 }
 
 export async function excluirTituloSemBaixas(tituloId: string): Promise<void> {
-  const [atual, qtdBaixas] = await Promise.all([
-    db.titulos.get(tituloId),
-    db.baixas.where('tituloId').equals(tituloId).count(),
-  ]);
-  if (!atual) throw new Error('Lançamento não encontrado.');
-  if (qtdBaixas > 0) {
-    throw new Error(
-      'Exclusão bloqueada: existem baixas registradas no histórico deste lançamento. Utilize o estorno ou cancelamento.',
-    );
-  }
+  await db.transaction('rw', [db.titulos, db.parcelas, db.baixas], async () => {
+    const [atual, qtdBaixas] = await Promise.all([
+      db.titulos.get(tituloId),
+      db.baixas.where('tituloId').equals(tituloId).count(),
+    ]);
+    if (!atual) throw new Error('Lançamento não encontrado.');
+    if (qtdBaixas > 0) {
+      throw new Error(
+        'Exclusão bloqueada: existem baixas registradas no histórico deste lançamento. Utilize o estorno ou cancelamento.',
+      );
+    }
 
-  await db.transaction('rw', [db.titulos, db.parcelas], async () => {
     await db.parcelas.where('tituloId').equals(tituloId).delete();
     await db.titulos.delete(tituloId);
   });
@@ -327,3 +331,4 @@ export async function listarParcelasFiltradas(
 
   return { itens: combinados, total };
 }
+

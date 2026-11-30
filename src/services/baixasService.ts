@@ -133,3 +133,4 @@ export async function listarHistoricoParcela(parcelaId: string): Promise<Baixa[]
   const list = await db.baixas.where('parcelaId').equals(parcelaId).toArray();
   return list.sort((a, b) => a.criadoEm.localeCompare(b.criadoEm));
 }
+

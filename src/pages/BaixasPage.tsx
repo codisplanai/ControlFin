@@ -42,6 +42,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
   const [estornoAlvo, setEstornoAlvo] = useState<Baixa | null>(null);
   const [estornoMotivo, setEstornoMotivo] = useState('');
   const [estornoData, setEstornoData] = useState(todayISO());
+  const [modalErro, setModalErro] = useState<string | null>(null);
 
   useEffect(() => {
     setPagina(1);
@@ -106,12 +107,13 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
     setEstornoAlvo(null);
     setEstornoMotivo('');
     setEstornoData(todayISO());
+    setModalErro(null);
   };
 
   const handleConfirmarEstorno = async () => {
     if (!estornoAlvo || !historicoTarget || isSubmitting) return;
     setIsSubmitting(true);
-    setErro(null);
+    setModalErro(null);
     setSucesso(null);
     try {
       const atualizada = await estornarBaixa(
@@ -128,7 +130,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
         `Estorno realizado. Novo saldo da fatura ${atualizada.numeroFatura}: ${formatCentsToBRL(atualizada.saldoCentavos)}.`,
       );
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao estornar.');
+      setModalErro(err instanceof Error ? err.message : 'Erro ao estornar.');
     } finally {
       setIsSubmitting(false);
     }
@@ -489,6 +491,11 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
                   Confirmar estorno de {formatCentsToBRL(estornoAlvo.valorCentavos)} (baixa de{' '}
                   {formatDateBR(estornoAlvo.dataOperacao)})
                 </div>
+                {modalErro && (
+                  <div className="rounded border border-rose-300 bg-white px-2.5 py-1.5 text-xs text-rose-800">
+                    {modalErro}
+                  </div>
+                )}
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
                     <label className="block text-[11px] font-medium text-rose-900">
@@ -519,7 +526,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
                   </button>
                   <button
                     type="button"
-                    disabled={isSubmitting || !estornoMotivo.trim()}
+                    disabled={isSubmitting || !estornoMotivo.trim() || !estornoData}
                     onClick={handleConfirmarEstorno}
                     className="rounded bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50"
                   >

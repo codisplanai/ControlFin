@@ -315,3 +315,4 @@ export function buildRelatorioWorkbook(
   XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
   return XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
 }
+

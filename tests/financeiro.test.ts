@@ -121,6 +121,21 @@ describe('titulosService e baixasService', () => {
     });
     parcelaId = edited.parcelas[0].id;
 
+    // Cross-company update must be rejected
+    await expect(
+      atualizarTituloComParcelas(titulo.id, {
+        empresaId: mercadaoId,
+        tipo: 'PAGAR',
+        terceiroCodigo: '001234',
+        dataEmissao: '2026-11-10',
+        numeroNf: '5000',
+        valorTotalCentavos: 500000,
+        parcelas: [
+          { numeroFatura: '001/001', vencimento: '2026-12-15', valorCentavos: 500000 },
+        ],
+      }),
+    ).rejects.toThrow(/empresa/i);
+
     // Partial payment R$ 2.000,00
     const pAfter1 = await registrarBaixa({
       parcelaId,

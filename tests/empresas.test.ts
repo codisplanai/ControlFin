@@ -75,3 +75,4 @@ describe('empresasService', () => {
     expect((await db.parcelas.get('leg-p1'))?.empresaId).toBe(emp.id);
   });
 });
+

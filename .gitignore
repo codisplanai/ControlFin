@@ -6,3 +6,5 @@ cadtercsimples.pdf
 .DS_Store
 Thumbs.db
 coverage/
+*.tsbuildinfo
+

@@ -43,3 +43,4 @@ export function extractSearchTokens(nome: string): string[] {
   }
   return unique;
 }
+

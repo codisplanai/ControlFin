@@ -21,6 +21,15 @@ describe('money utilities', () => {
     expect(parseMoneyToCents('1250.5')).toBe(125050);
   });
 
+  it('rejects malformed dot decimals and sign-only inputs', () => {
+    expect(() => parseMoneyToCents('1.2345')).toThrow();
+    expect(() => parseMoneyToCents('-')).toThrow();
+    expect(() => parseMoneyToCents(',')).toThrow();
+    expect(() => parseMoneyToCents('.')).toThrow();
+    expect(() => parseMoneyToCents(1.234)).toThrow();
+    expect(parseMoneyToCents('1.000')).toBe(100000);
+  });
+
   it('splits uneven totals evenly with remainder on last installment', () => {
     const parts = splitCentsEvenly(10000, 3);
     expect(parts).toEqual([3333, 3333, 3334]);

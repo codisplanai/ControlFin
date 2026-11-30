@@ -143,3 +143,4 @@ self.onmessage = async (event: MessageEvent<PdfWorkerInMessage>) => {
     } satisfies PdfWorkerOutMessage);
   }
 };
+

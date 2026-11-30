@@ -95,3 +95,4 @@ export interface MetaEntry {
   chave: string;
   valor: unknown;
 }
+

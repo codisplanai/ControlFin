@@ -27,3 +27,4 @@ export async function listarLogsSistema(limite = 200): Promise<LogSistema[]> {
 export async function limparLogsSistema(): Promise<void> {
   await db.logs_sistema.clear();
 }
+

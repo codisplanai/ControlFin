@@ -75,16 +75,19 @@ async function coletarDados(
   if (modo === 'COMPLETO') {
     const total = await db.terceiros.count();
     const chunkSize = 5000;
-    for (let offset = 0; offset < total; offset += chunkSize) {
-      const slice = await db.terceiros
-        .orderBy('codigo')
-        .offset(offset)
-        .limit(chunkSize)
-        .toArray();
+    let lastCodigo: string | null = null;
+    while (true) {
+      const slice: Terceiro[] =
+        lastCodigo === null
+          ? await db.terceiros.orderBy('codigo').limit(chunkSize).toArray()
+          : await db.terceiros.where('codigo').above(lastCodigo).limit(chunkSize).toArray();
+      if (slice.length === 0) break;
       terceiros.push(...slice);
+      lastCodigo = slice[slice.length - 1].codigo;
       if (total > 0) {
-        onProgress?.(35 + Math.round(((offset + slice.length) / total) * 45));
+        onProgress?.(35 + Math.round((terceiros.length / total) * 45));
       }
+      if (slice.length < chunkSize) break;
     }
   } else {
     const codigosMov = [...new Set(titulos.map((t) => t.terceiroCodigo))];

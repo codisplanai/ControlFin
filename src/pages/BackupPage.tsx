@@ -3,16 +3,41 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Download, RotateCcw, ShieldAlert, Upload } from 'lucide-react';
 import { db } from '../db/database';
 import {
-  exportarBackupJson,
   getInfoPontoRestauracao,
-  readBlobAsText,
-  restaurarBackup,
   reverterPontoRestauracao,
-  validarArquivoBackup,
   type BackupPayload,
+  type BackupResumo,
   type ModoBackup,
 } from '../services/backupService';
+import type { BackupWorkerResponse } from '../workers/backup.worker';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
+
+function runBackupWorker<T>(
+  msg: unknown,
+  onProgress?: (pct: number) => void,
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(
+      new URL('../workers/backup.worker.ts', import.meta.url),
+      { type: 'module' },
+    );
+    worker.onmessage = (ev: MessageEvent<BackupWorkerResponse>) => {
+      const data = ev.data;
+      if (data.type === 'PROGRESS') {
+        onProgress?.(data.pct);
+        return;
+      }
+      worker.terminate();
+      if (data.ok) resolve(data.data as T);
+      else reject(new Error(data.error));
+    };
+    worker.onerror = (err) => {
+      worker.terminate();
+      reject(new Error(err.message || 'Falha no Web Worker de backup.'));
+    };
+    worker.postMessage(msg);
+  });
+}
 
 export function BackupPage() {
   const [exportando, setExportando] = useState(false);
@@ -35,7 +60,13 @@ export function BackupPage() {
     setErro(null);
     setMensagem(null);
     try {
-      const res = await exportarBackupJson(modo, setProgresso);
+      const res = await runBackupWorker<{
+        blob: Blob;
+        filename: string;
+        checksumSha256: string;
+        resumo: BackupResumo;
+      }>({ id: crypto.randomUUID(), type: 'EXPORT', modo }, setProgresso);
+
       const url = URL.createObjectURL(res.blob);
       const a = document.createElement('a');
       a.href = url;
@@ -58,13 +89,12 @@ export function BackupPage() {
     setMensagem(null);
     setPayloadValidado(null);
     try {
-      const text = await readBlobAsText(file);
-      const check = await validarArquivoBackup(text);
-      if (!check.ok) {
-        setErro(check.erro);
-        return;
-      }
-      setPayloadValidado(check.payload);
+      const payload = await runBackupWorker<BackupPayload>({
+        id: crypto.randomUUID(),
+        type: 'VALIDATE_FILE',
+        file,
+      });
+      setPayloadValidado(payload);
       setConfirmRestoreOpen(true);
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Erro ao ler arquivo de backup.');
@@ -76,7 +106,11 @@ export function BackupPage() {
     setRestoring(true);
     setErro(null);
     try {
-      const resumo = await restaurarBackup(payloadValidado);
+      const resumo = await runBackupWorker<BackupResumo>({
+        id: crypto.randomUUID(),
+        type: 'RESTORE',
+        payload: payloadValidado,
+      });
       setConfirmRestoreOpen(false);
       setPayloadValidado(null);
       setMensagem(
@@ -253,4 +287,3 @@ export function BackupPage() {
     </div>
   );
 }
-

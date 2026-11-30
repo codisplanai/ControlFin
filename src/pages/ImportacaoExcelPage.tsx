@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Download, FileSpreadsheet, Plus, Upload } from 'lucide-react';
 import type { Empresa } from '../types/domain';
 import {
@@ -58,6 +58,7 @@ export function ImportacaoExcelPage({
   const [loadingParse, setLoadingParse] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [modalErro, setModalErro] = useState<string | null>(null);
   const [resumoImportacao, setResumoImportacao] = useState<string | null>(null);
 
   // Modal inline para cadastrar fornecedor ausente sem perder prévia
@@ -66,7 +67,24 @@ export function ImportacaoExcelPage({
   const [cadRazao, setCadRazao] = useState('');
   const [cadDoc, setCadDoc] = useState('');
 
-  const targetEmpresaId = empresaId || empresaAtiva?.id || '';
+  const targetEmpresaId = empresaId;
+
+  useEffect(() => {
+    const nextId = empresaAtiva?.id ?? '';
+    setEmpresaId(nextId);
+    setResumoImportacao(null);
+    if (!nextId) {
+      setPreview([]);
+      return;
+    }
+    if (rawRows.length > 0) {
+      validarGruposDevolucoes(rawRows, nextId)
+        .then(setPreview)
+        .catch((err) =>
+          setErro(err instanceof Error ? err.message : 'Erro ao revalidar planilha.'),
+        );
+    }
+  }, [empresaAtiva?.id]);
 
   const handleBaixarModelo = async () => {
     setErro(null);
@@ -117,14 +135,14 @@ export function ImportacaoExcelPage({
     setCadCodigo(g.codigoInformado);
     setCadRazao('');
     setCadDoc(g.cnpjInformado);
-    setErro(null);
+    setModalErro(null);
   };
 
   const handleSalvarFornecedorInline = async (e: FormEvent) => {
     e.preventDefault();
     if (!cadastroModal || isSubmitting) return;
     setIsSubmitting(true);
-    setErro(null);
+    setModalErro(null);
     try {
       await salvarTerceiroManual({
         codigo: cadCodigo.trim() || undefined,
@@ -139,7 +157,7 @@ export function ImportacaoExcelPage({
         setPreview(updated);
       }
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao cadastrar fornecedor.');
+      setModalErro(err instanceof Error ? err.message : 'Erro ao cadastrar fornecedor.');
     } finally {
       setIsSubmitting(false);
     }
@@ -235,9 +253,20 @@ export function ImportacaoExcelPage({
             <select
               value={targetEmpresaId}
               onChange={(e) => {
-                setEmpresaId(e.target.value);
-                if (rawRows.length > 0 && e.target.value) {
-                  validarGruposDevolucoes(rawRows, e.target.value).then(setPreview);
+                const nextId = e.target.value;
+                setEmpresaId(nextId);
+                if (!nextId) {
+                  setPreview([]);
+                  return;
+                }
+                if (rawRows.length > 0) {
+                  validarGruposDevolucoes(rawRows, nextId)
+                    .then(setPreview)
+                    .catch((err) =>
+                      setErro(
+                        err instanceof Error ? err.message : 'Erro ao validar planilha.',
+                      ),
+                    );
                 }
               }}
               className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
@@ -405,6 +434,11 @@ export function ImportacaoExcelPage({
             <h3 className="text-base font-semibold text-slate-900">
               Cadastrar Fornecedor Ausente
             </h3>
+            {modalErro && (
+              <div className="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+                {modalErro}
+              </div>
+            )}
             <div>
               <label className="block text-xs font-medium text-slate-700">Código</label>
               <input

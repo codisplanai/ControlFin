@@ -152,6 +152,10 @@ describe('excelCore and relatoriosService', () => {
       terceiroCodigo: '001234',
     });
     expect(r5.linhas.length).toBe(2);
+    // R5 linhaTotal columns: 7=Valor Original (7500), 8=Baixado (2500), 9=Saldo Total (5000)
+    expect(r5.linhaTotal[7]).toBe(7500);
+    expect(r5.linhaTotal[8]).toBe(2500);
+    expect(r5.linhaTotal[9]).toBe(5000);
 
     const r6 = await gerarRelatorio('R6_VENCIMENTOS', { empresaId: desingId });
     expect(r6.linhas.map((l) => l.celulas[4])).toEqual(['15/11/2026', '20/12/2026']);
@@ -169,3 +173,4 @@ describe('excelCore and relatoriosService', () => {
     expect(valorCell.v).toBe(2000);
   });
 });
+

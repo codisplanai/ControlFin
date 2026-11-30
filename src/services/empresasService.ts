@@ -149,3 +149,4 @@ export async function vincularLancamentosSemEmpresa(
     return alvos.length;
   });
 }
+
