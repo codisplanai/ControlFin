@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.vercel/
+cadtercsimples.pdf
+*.local
+.DS_Store
+Thumbs.db
+coverage/
