@@ -83,13 +83,13 @@ export function DashboardPage({ empresaAtiva, onNavigate }: DashboardPageProps) 
     return (
       <div className="surface-card p-6">
         <div className="flex items-start gap-4">
-          <Building2 strokeWidth={1.5} className="mt-1 h-4 w-4 shrink-0 text-[#525252]" />
+          <Building2 strokeWidth={1.5} className="mt-1 h-4 w-4 shrink-0 text-ink-2" />
           <div className="space-y-3">
             <div>
-              <h1 className="text-lg font-medium text-[#171717]">
+              <h1 className="text-lg font-medium text-ink">
                 Nenhuma empresa selecionada
               </h1>
-              <p className="mt-1 text-sm text-[#525252]">
+              <p className="mt-1 text-sm text-ink-2">
                 Cadastre ou selecione uma empresa para isolar lançamentos, baixas e relatórios.
               </p>
             </div>
@@ -120,14 +120,14 @@ export function DashboardPage({ empresaAtiva, onNavigate }: DashboardPageProps) 
       {/* Cabeçalho de página + filtro de período */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-[#737373]">
+          <p className="text-xs font-medium text-ink-3">
             Posição financeira da empresa
           </p>
-          <h1 className="mt-1 text-[28px] font-medium leading-[1.15] text-[#171717]">
+          <h1 className="mt-1 text-[28px] font-medium leading-[1.15] text-ink">
             {empresaAtiva.codigo} — {empresaAtiva.razaoSocial}
           </h1>
           {empresaAtiva.cnpj && (
-            <p className="mt-1 font-mono text-xs text-[#737373]">
+            <p className="mt-1 font-mono text-xs text-ink-3">
               CNPJ {empresaAtiva.cnpj}
             </p>
           )}
@@ -135,13 +135,13 @@ export function DashboardPage({ empresaAtiva, onNavigate }: DashboardPageProps) 
 
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Baixas de
             </label>
             <DateInput valueISO={dataDe} onChangeISO={setDataDe} />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Até
             </label>
             <DateInput valueISO={dataAte} onChangeISO={setDataAte} />
@@ -154,54 +154,54 @@ export function DashboardPage({ empresaAtiva, onNavigate }: DashboardPageProps) 
         <div className="surface-card p-6 lg:col-span-8">
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
-              <div className="text-xs font-medium text-[#525252]">
+              <div className="text-xs font-medium text-ink-2">
                 Duplicatas a pagar em aberto
               </div>
-              <div className="mt-2 text-[32px] font-medium leading-none tabular-nums text-[#171717]">
+              <div className="mt-2 text-[32px] font-medium leading-none tabular-nums text-ink">
                 {formatCentsToBRL(pagar)}
               </div>
-              <div className="mt-2 text-xs tabular-nums text-[#737373]">
+              <div className="mt-2 text-xs tabular-nums text-ink-3">
                 {formatCentsToBRL(pagarEmDia)} a vencer · {formatCentsToBRL(resumo?.pagarVencidas ?? 0)} vencido
               </div>
             </div>
 
             <div>
-              <div className="text-xs font-medium text-[#525252]">
+              <div className="text-xs font-medium text-ink-2">
                 Devoluções a receber em aberto
               </div>
-              <div className="mt-2 text-[32px] font-medium leading-none tabular-nums text-[#0f5c4d]">
+              <div className="mt-2 text-[32px] font-medium leading-none tabular-nums text-accent-text">
                 {formatCentsToBRL(receber)}
               </div>
-              <div className="mt-2 text-xs tabular-nums text-[#737373]">
+              <div className="mt-2 text-xs tabular-nums text-ink-3">
                 {receberPct}% da carteira aberta · {formatCentsToBRL(resumo?.receberVencidas ?? 0)} vencido
               </div>
             </div>
           </div>
 
           {/* Barra proporcional real da carteira */}
-          <div className="mt-6 space-y-2 border-t border-[#171717]/[0.08] pt-4">
-            <div className="flex items-center justify-between text-xs text-[#525252]">
+          <div className="mt-6 space-y-2 border-t border-ink/[0.08] pt-4">
+            <div className="flex items-center justify-between text-xs text-ink-2">
               <span>Composição da carteira em aberto</span>
-              <span className="font-mono tabular-nums text-[#737373]">
+              <span className="font-mono tabular-nums text-ink-3">
                 {pagarPct}% pagar · {receberPct}% receber · {vencidoPct}% vencido
               </span>
             </div>
-            <div className="flex h-2 w-full overflow-hidden rounded bg-[#f4f4f5]">
+            <div className="flex h-2 w-full overflow-hidden rounded bg-raised">
               {totalCarteira > 0 && (
                 <>
                   <div
                     title={`Duplicatas a pagar em dia: ${formatCentsToBRL(pagarEmDia)}`}
-                    className="h-full bg-[#171717]"
+                    className="h-full bg-ink"
                     style={{ width: `${Math.round((pagarEmDia / totalCarteira) * 100)}%` }}
                   />
                   <div
                     title={`Títulos vencidos: ${formatCentsToBRL(vencidoTotal)}`}
-                    className="h-full bg-[#dc2626]"
+                    className="h-full bg-danger"
                     style={{ width: `${vencidoPct}%` }}
                   />
                   <div
                     title={`Devoluções a receber em dia: ${formatCentsToBRL(Math.max(0, receber - (resumo?.receberVencidas ?? 0)))}`}
-                    className="h-full bg-[#0f5c4d]"
+                    className="h-full bg-accent-text"
                     style={{
                       width: `${Math.max(
                         0,
@@ -220,17 +220,17 @@ export function DashboardPage({ empresaAtiva, onNavigate }: DashboardPageProps) 
         {/* Saldo líquido da carteira */}
         <div className="surface-card flex flex-col justify-between p-6 lg:col-span-4">
           <div>
-            <div className="text-xs font-medium text-[#525252]">
+            <div className="text-xs font-medium text-ink-2">
               Posição líquida em aberto
             </div>
-            <div className="mt-2 text-[32px] font-medium leading-none tabular-nums text-[#171717]">
+            <div className="mt-2 text-[32px] font-medium leading-none tabular-nums text-ink">
               {formatCentsToBRL(receber - pagar)}
             </div>
-            <p className="mt-2 text-xs text-[#737373]">
+            <p className="mt-2 text-xs text-ink-3">
               Diferença entre devoluções a receber e duplicatas a pagar nesta empresa
             </p>
           </div>
-          <div className="mt-4 flex gap-2 border-t border-[#171717]/[0.08] pt-4">
+          <div className="mt-4 flex gap-2 border-t border-ink/[0.08] pt-4">
             <button
               type="button"
               onClick={() => onNavigate('duplicatas')}
@@ -273,27 +273,27 @@ export function DashboardPage({ empresaAtiva, onNavigate }: DashboardPageProps) 
 
       {/* Próximos vencimentos */}
       <div className="surface-card overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#171717]/[0.08] px-6 py-4">
-          <h2 className="text-sm font-medium text-[#171717]">
+        <div className="flex items-center justify-between border-b border-ink/[0.08] px-6 py-4">
+          <h2 className="text-sm font-medium text-ink">
             Próximos vencimentos em aberto
           </h2>
           <button
             type="button"
             onClick={() => onNavigate('baixas')}
-            className="text-xs font-medium text-[#0f5c4d] hover:underline"
+            className="text-xs font-medium text-accent-text hover:underline"
           >
             Ir para pagamentos e recebimentos →
           </button>
         </div>
 
         {!resumo || resumo.proximos.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[#737373]">
+          <div className="p-8 text-center text-sm text-ink-3">
             Nenhum título em aberto para esta empresa
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#fafafa] text-[#525252]">
+              <thead className="bg-canvas text-ink-2">
                 <tr>
                   <th className="px-4 py-3 font-medium">Carteira</th>
                   <th className="px-4 py-3 font-medium">Fornecedor</th>
@@ -303,29 +303,29 @@ export function DashboardPage({ empresaAtiva, onNavigate }: DashboardPageProps) 
                   <th className="px-4 py-3 text-right font-medium">Saldo</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#171717]/[0.06]">
+              <tbody className="divide-y divide-ink/[0.06]">
                 {resumo.proximos.map(({ parcela, titulo }) => {
                   const vencida = parcela.vencimento < hoje;
                   return (
                     <tr
                       key={parcela.id}
-                      className="transition-colors duration-150 hover:bg-[#fafafa]"
+                      className="transition-colors duration-150 hover:bg-canvas"
                     >
-                      <td className="px-4 py-3 font-medium text-[#525252]">
+                      <td className="px-4 py-3 font-medium text-ink-2">
                         {parcela.tipo === 'PAGAR' ? 'A pagar' : 'A receber'}
                       </td>
-                      <td className="px-4 py-3 font-medium text-[#171717]">
-                        <span className="font-mono text-[#737373]">
+                      <td className="px-4 py-3 font-medium text-ink">
+                        <span className="font-mono text-ink-3">
                           {parcela.terceiroCodigo}
                         </span>{' '}
                         — {titulo?.terceiroNomeSnapshot || ''}
                       </td>
-                      <td className="px-4 py-3 font-mono text-[#525252]">
+                      <td className="px-4 py-3 font-mono text-ink-2">
                         {titulo?.numeroNf} ({parcela.numeroFatura})
                       </td>
                       <td
                         className={`px-4 py-3 font-mono tabular-nums ${
-                          vencida ? 'font-medium text-[#dc2626]' : 'text-[#525252]'
+                          vencida ? 'font-medium text-danger-text' : 'text-ink-2'
                         }`}
                       >
                         {formatDateBR(parcela.vencimento)}
@@ -337,7 +337,7 @@ export function DashboardPage({ empresaAtiva, onNavigate }: DashboardPageProps) 
                           vencimento={parcela.vencimento}
                         />
                       </td>
-                      <td className="px-4 py-3 text-right font-medium tabular-nums text-[#171717]">
+                      <td className="px-4 py-3 text-right font-medium tabular-nums text-ink">
                         {formatCentsToBRL(parcela.saldoCentavos)}
                       </td>
                     </tr>
@@ -363,10 +363,10 @@ function MetricCell({
 }) {
   return (
     <div className="surface-card p-4">
-      <div className="text-xs font-medium text-[#525252]">{label}</div>
+      <div className="text-xs font-medium text-ink-2">{label}</div>
       <div
         className={`mt-2 text-2xl font-medium leading-none tabular-nums ${
-          danger ? 'text-[#dc2626]' : 'text-[#171717]'
+          danger ? 'text-danger-text' : 'text-ink'
         }`}
       >
         {value}

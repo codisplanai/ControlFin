@@ -60,8 +60,8 @@ export function App() {
 
   if (!dbHealth.checked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#fafafa] p-6">
-        <div className="surface-card px-5 py-3.5 text-sm text-[#525252]">
+      <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
+        <div className="surface-card px-5 py-3.5 text-sm text-ink-2">
           Validando banco local
         </div>
       </div>
@@ -70,15 +70,15 @@ export function App() {
 
   if (!dbHealth.ok) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#fafafa] p-6">
-        <div className="surface-card max-w-md border-[#fecaca] p-6">
-          <div className="flex items-center gap-2 text-[#b91c1c]">
+      <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
+        <div className="surface-card max-w-md border-danger/30 p-6">
+          <div className="flex items-center gap-2 text-danger-text">
             <AlertTriangle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-            <h1 className="text-base font-semibold text-[#171717]">
+            <h1 className="text-base font-semibold text-ink">
               Erro ao acessar o banco local
             </h1>
           </div>
-          <p className="mt-2 text-sm text-[#525252]">
+          <p className="mt-2 text-sm text-ink-2">
             {dbHealth.error ||
               'Não foi possível abrir o armazenamento local do navegador. Verifique o espaço em disco ou se a janela está em modo anônimo restrito.'}
           </p>

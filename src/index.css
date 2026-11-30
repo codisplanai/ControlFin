@@ -3,9 +3,57 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --cf-canvas: 250 250 250;
+    --cf-surface: 255 255 255;
+    --cf-raised: 244 244 245;
+    --cf-ink: 23 23 23;
+    --cf-ink-2: 82 82 82;
+    --cf-ink-3: 115 115 115;
+    --cf-accent: 15 92 77;
+    --cf-accent-hover: 12 74 62;
+    --cf-accent-text: 15 92 77;
+    --cf-accent-soft: 238 245 243;
+    --cf-success: 22 163 74;
+    --cf-success-text: 21 128 61;
+    --cf-success-soft: 240 253 244;
+    --cf-warn: 180 83 9;
+    --cf-warn-text: 146 64 14;
+    --cf-warn-soft: 255 251 235;
+    --cf-danger: 220 38 38;
+    --cf-danger-text: 185 28 28;
+    --cf-danger-soft: 254 242 242;
+    --cf-scrim: 23 23 23;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --cf-canvas: 10 10 10;
+    --cf-surface: 18 18 18;
+    --cf-raised: 26 26 26;
+    --cf-ink: 237 237 237;
+    --cf-ink-2: 163 163 163;
+    --cf-ink-3: 130 130 130;
+    --cf-accent: 15 92 77;
+    --cf-accent-hover: 20 116 97;
+    --cf-accent-text: 52 211 153;
+    --cf-accent-soft: 16 42 36;
+    --cf-success: 34 197 94;
+    --cf-success-text: 110 231 183;
+    --cf-success-soft: 12 38 28;
+    --cf-warn: 245 158 11;
+    --cf-warn-text: 252 211 77;
+    --cf-warn-soft: 41 29 10;
+    --cf-danger: 239 68 68;
+    --cf-danger-text: 252 165 165;
+    --cf-danger-soft: 42 18 21;
+    --cf-scrim: 0 0 0;
+  }
+
   body {
-    background-color: #fafafa;
-    color: #171717;
+    background-color: rgb(var(--cf-canvas));
+    color: rgb(var(--cf-ink));
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
@@ -21,18 +69,18 @@
 
 @layer components {
   .surface-card {
-    @apply rounded-xl border border-[#171717]/[0.08] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)];
+    @apply rounded-xl border border-ink/[0.08] bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-none;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#0f5c4d] px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#0c4a3e] focus:outline-none focus:ring-2 focus:ring-[#0f5c4d]/30 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent-text/30 disabled:opacity-50;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#171717]/[0.12] bg-white px-4 py-2 text-sm font-medium text-[#171717] transition-colors duration-150 hover:bg-[#f4f4f5] focus:outline-none focus:ring-2 focus:ring-[#0f5c4d]/20 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-ink/[0.12] bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors duration-150 hover:bg-raised focus:outline-none focus:ring-2 focus:ring-accent-text/20 disabled:opacity-50;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#dc2626] px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#b91c1c] focus:outline-none focus:ring-2 focus:ring-[#dc2626]/30 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#dc2626] px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#b91c1c] focus:outline-none focus:ring-2 focus:ring-danger/30 disabled:opacity-50;
   }
   .field-control {
-    @apply w-full rounded-lg border border-[#171717]/[0.14] bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#737373] transition-colors duration-150 focus:border-[#0f5c4d] focus:outline-none focus:ring-1 focus:ring-[#0f5c4d] disabled:bg-[#f4f4f5];
+    @apply w-full rounded-lg border border-ink/[0.14] bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-3 transition-colors duration-150 focus:border-accent-text focus:outline-none focus:ring-1 focus:ring-accent-text disabled:bg-raised;
   }
 }

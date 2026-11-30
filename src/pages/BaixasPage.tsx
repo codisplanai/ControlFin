@@ -147,7 +147,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
 
   if (!empresaAtiva) {
     return (
-      <div className="surface-card p-6 text-sm text-[#525252]">
+      <div className="surface-card p-6 text-sm text-ink-2">
         Selecione ou cadastre uma empresa no topo para registrar pagamentos ou recebimentos
       </div>
     );
@@ -157,22 +157,22 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-medium leading-[1.15] text-[#171717]">
+          <h1 className="text-[28px] font-medium leading-[1.15] text-ink">
             Pagamentos e recebimentos
           </h1>
-          <p className="mt-1 text-sm text-[#525252]">
+          <p className="mt-1 text-sm text-ink-2">
             {empresaAtiva.codigo} — {empresaAtiva.razaoSocial}
           </p>
         </div>
 
-        <div className="flex rounded-lg border border-[#171717]/[0.1] bg-white p-1 text-xs font-medium">
+        <div className="flex rounded-lg border border-ink/[0.1] bg-surface p-1 text-xs font-medium">
           <button
             type="button"
             onClick={() => setTipo('PAGAR')}
             className={`rounded-[6px] px-3 py-1.5 transition-colors duration-150 ${
               tipo === 'PAGAR'
-                ? 'bg-[#0f5c4d] text-white'
-                : 'text-[#525252] hover:bg-[#f4f4f5]'
+                ? 'bg-accent text-white'
+                : 'text-ink-2 hover:bg-raised'
             }`}
           >
             Duplicatas pagas
@@ -182,8 +182,8 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
             onClick={() => setTipo('RECEBER')}
             className={`rounded-[6px] px-3 py-1.5 transition-colors duration-150 ${
               tipo === 'RECEBER'
-                ? 'bg-[#0f5c4d] text-white'
-                : 'text-[#525252] hover:bg-[#f4f4f5]'
+                ? 'bg-accent text-white'
+                : 'text-ink-2 hover:bg-raised'
             }`}
           >
             Devoluções recebidas
@@ -192,22 +192,22 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
       </div>
 
       {erro && (
-        <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-4 py-3 text-sm text-[#dc2626]">
+        <div className="rounded-lg border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger-text">
           {erro}
         </div>
       )}
       {sucesso && (
-        <div className="rounded-lg border border-[#16a34a]/20 bg-[#f0fdf4] px-4 py-3 text-sm text-[#15803d]">
+        <div className="rounded-lg border border-success/20 bg-success-soft px-4 py-3 text-sm text-success-text">
           {sucesso}
         </div>
       )}
 
       <div className="surface-card overflow-hidden">
-        <div className="flex flex-wrap items-center gap-3 border-b border-[#171717]/[0.08] p-4">
+        <div className="flex flex-wrap items-center gap-3 border-b border-ink/[0.08] p-4">
           <div className="relative min-w-[240px] flex-1">
             <Search
               strokeWidth={1.5}
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
             />
             <input
               type="text"
@@ -232,13 +232,13 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
         </div>
 
         {listagem.itens.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[#737373]">
+          <div className="p-8 text-center text-sm text-ink-3">
             Nenhuma parcela encontrada para os filtros selecionados
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#fafafa] text-[#525252]">
+              <thead className="bg-canvas text-ink-2">
                 <tr>
                   <th className="px-4 py-3 font-medium">Fornecedor</th>
                   <th className="px-4 py-3 font-medium">NF / Fatura</th>
@@ -252,35 +252,35 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
                   <th className="px-4 py-3 text-right font-medium">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#171717]/[0.06]">
+              <tbody className="divide-y divide-ink/[0.06]">
                 {listagem.itens.map((row) => {
                   const { parcela, titulo } = row;
                   return (
                     <tr
                       key={parcela.id}
-                      className="transition-colors duration-150 hover:bg-[#fafafa]"
+                      className="transition-colors duration-150 hover:bg-canvas"
                     >
                       <td className="px-4 py-3">
-                        <div className="font-medium text-[#171717]">
+                        <div className="font-medium text-ink">
                           {titulo.terceiroCodigo} — {titulo.terceiroNomeSnapshot}
                         </div>
-                        <div className="font-mono text-xs text-[#737373]">
+                        <div className="font-mono text-xs text-ink-3">
                           {titulo.terceiroDocSnapshot}
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-mono text-[#171717]">
+                      <td className="px-4 py-3 font-mono text-ink">
                         NF {titulo.numeroNf} ({parcela.numeroFatura})
                       </td>
-                      <td className="px-4 py-3 font-mono tabular-nums text-[#525252]">
+                      <td className="px-4 py-3 font-mono tabular-nums text-ink-2">
                         {formatDateBR(parcela.vencimento)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[#525252]">
+                      <td className="px-4 py-3 text-right tabular-nums text-ink-2">
                         {formatCentsToBRL(parcela.valorCentavos)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[#0f5c4d]">
+                      <td className="px-4 py-3 text-right tabular-nums text-accent-text">
                         {formatCentsToBRL(parcela.valorBaixadoCentavos)}
                       </td>
-                      <td className="px-4 py-3 text-right font-medium tabular-nums text-[#171717]">
+                      <td className="px-4 py-3 text-right font-medium tabular-nums text-ink">
                         {formatCentsToBRL(parcela.saldoCentavos)}
                       </td>
                       <td className="px-4 py-3">
@@ -296,7 +296,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
                             <button
                               type="button"
                               onClick={() => abrirModalBaixa(row)}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f5c4d] px-3 py-1.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#0c4a3e]"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-accent-hover"
                             >
                               <CheckCircle2 strokeWidth={1.5} className="h-4 w-4" />
                               {tipo === 'PAGAR' ? 'Pagar' : 'Receber'}
@@ -305,7 +305,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
                           <button
                             type="button"
                             onClick={() => abrirHistorico(row)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#171717]/[0.12] bg-white px-3 py-1.5 text-xs font-medium text-[#525252] transition-colors duration-150 hover:bg-[#f4f4f5] hover:text-[#171717]"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-ink/[0.12] bg-surface px-3 py-1.5 text-xs font-medium text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
                           >
                             <History strokeWidth={1.5} className="h-4 w-4" />
                             Histórico
@@ -330,68 +330,68 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
 
       {/* Modal Registrar Baixa */}
       {baixaTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/40 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/45 dark:bg-scrim/70 p-4">
           <form
             onSubmit={handleConfirmarBaixa}
-            className="w-full max-w-md space-y-4 rounded-xl border border-[#171717]/[0.1] bg-white p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+            className="w-full max-w-md space-y-4 rounded-xl border border-ink/[0.1] bg-surface p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-medium text-[#171717]">
+              <h3 className="text-base font-medium text-ink">
                 {tipo === 'PAGAR' ? 'Registrar pagamento' : 'Registrar recebimento'}
               </h3>
               <button
                 type="button"
                 onClick={() => setBaixaTarget(null)}
-                className="rounded-lg p-1 text-[#737373] hover:text-[#171717]"
+                className="rounded-lg p-1 text-ink-3 hover:text-ink"
               >
                 <X strokeWidth={1.5} className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="space-y-1 rounded-lg border border-[#171717]/[0.08] bg-[#fafafa] p-3 text-xs">
-              <div className="font-medium text-[#171717]">
+            <div className="space-y-1 rounded-lg border border-ink/[0.08] bg-canvas p-3 text-xs">
+              <div className="font-medium text-ink">
                 {baixaTarget.titulo.terceiroNomeSnapshot}
               </div>
-              <div className="font-mono text-[#525252]">
+              <div className="font-mono text-ink-2">
                 NF {baixaTarget.titulo.numeroNf} · Fatura {baixaTarget.parcela.numeroFatura}
               </div>
               <div className="flex justify-between pt-1 tabular-nums">
-                <span className="text-[#525252]">
+                <span className="text-ink-2">
                   Original: {formatCentsToBRL(baixaTarget.parcela.valorCentavos)}
                 </span>
-                <span className="font-medium text-[#171717]">
+                <span className="font-medium text-ink">
                   Saldo: {formatCentsToBRL(baixaTarget.parcela.saldoCentavos)}
                 </span>
               </div>
             </div>
 
             {erro && (
-              <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-3 py-2 text-xs text-[#dc2626]">
+              <div className="rounded-lg border border-danger/20 bg-danger-soft px-3 py-2 text-xs text-danger-text">
                 {erro}
               </div>
             )}
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#525252]">
+                <label className="mb-1 block text-xs font-medium text-ink-2">
                   {tipo === 'PAGAR' ? 'Data do pagamento *' : 'Data do recebimento *'}
                 </label>
                 <DateInput valueISO={dataOperacao} onChangeISO={setDataOperacao} required />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#525252]">
+                <label className="mb-1 block text-xs font-medium text-ink-2">
                   Valor (total ou parcial) *
                 </label>
                 <MoneyInput valueCents={valorBaixaCents} onChangeCents={setValorBaixaCents} />
               </div>
             </div>
 
-            <label className="flex items-start gap-2 text-xs text-[#525252]">
+            <label className="flex items-start gap-2 text-xs text-ink-2">
               <input
                 type="checkbox"
                 checked={usarAjuste}
                 onChange={(e) => setUsarAjuste(e.target.checked)}
-                className="mt-0.5 rounded border-[#171717]/20 accent-[#0f5c4d]"
+                className="mt-0.5 rounded border-ink/20 accent-accent dark:accent-accent-text"
               />
               <span>
                 Operação de ajuste controlada (permite valor acima do saldo mediante justificativa)
@@ -399,7 +399,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
             </label>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#525252]">
+              <label className="mb-1 block text-xs font-medium text-ink-2">
                 Observação {usarAjuste ? '*' : '(opcional)'}
               </label>
               <input
@@ -434,17 +434,17 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
 
       {/* Modal Histórico & Estorno */}
       {historicoTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/40 p-4">
-          <div className="w-full max-w-2xl space-y-4 rounded-xl border border-[#171717]/[0.1] bg-white p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/45 dark:bg-scrim/70 p-4">
+          <div className="w-full max-w-2xl space-y-4 rounded-xl border border-ink/[0.1] bg-surface p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-medium text-[#171717]">
+                <h3 className="text-base font-medium text-ink">
                   Histórico — NF {historicoTarget.titulo.numeroNf} ({historicoTarget.parcela.numeroFatura})
                 </h3>
-                <p className="mt-1 font-mono text-xs tabular-nums text-[#525252]">
+                <p className="mt-1 font-mono text-xs tabular-nums text-ink-2">
                   Original: {formatCentsToBRL(historicoTarget.parcela.valorCentavos)} · Baixado:{' '}
                   {formatCentsToBRL(historicoTarget.parcela.valorBaixadoCentavos)} · Saldo:{' '}
-                  <span className="font-medium text-[#171717]">
+                  <span className="font-medium text-ink">
                     {formatCentsToBRL(historicoTarget.parcela.saldoCentavos)}
                   </span>
                 </p>
@@ -452,20 +452,20 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
               <button
                 type="button"
                 onClick={() => setHistoricoTarget(null)}
-                className="rounded-lg p-1 text-[#737373] hover:text-[#171717]"
+                className="rounded-lg p-1 text-ink-3 hover:text-ink"
               >
                 <X strokeWidth={1.5} className="h-4 w-4" />
               </button>
             </div>
 
             {historicoLista.length === 0 ? (
-              <p className="text-sm text-[#737373]">
+              <p className="text-sm text-ink-3">
                 Nenhuma baixa registrada para esta parcela
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#fafafa] text-[#525252]">
+                  <thead className="bg-canvas text-ink-2">
                     <tr>
                       <th className="px-3 py-2 font-medium">Data</th>
                       <th className="px-3 py-2 font-medium">Tipo</th>
@@ -474,11 +474,11 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
                       <th className="px-3 py-2 text-right font-medium">Ação</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#171717]/[0.06]">
+                  <tbody className="divide-y divide-ink/[0.06]">
                     {historicoLista.map((b) => (
                       <tr
                         key={b.id}
-                        className={b.estornada === 1 ? 'bg-[#fafafa] text-[#737373]' : ''}
+                        className={b.estornada === 1 ? 'bg-canvas text-ink-3' : ''}
                       >
                         <td className="px-3 py-2 font-mono tabular-nums">
                           {formatDateBR(b.dataOperacao)}
@@ -501,7 +501,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
                                 setEstornoData(todayISO());
                                 setModalErro(null);
                               }}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#dc2626]/25 px-2.5 py-1 text-xs font-medium text-[#dc2626] transition-colors duration-150 hover:bg-[#fef2f2]"
+                              className="inline-flex items-center gap-1 rounded-lg border border-danger/25 px-2.5 py-1 text-xs font-medium text-danger-text transition-colors duration-150 hover:bg-danger-soft"
                             >
                               <RotateCcw strokeWidth={1.5} className="h-4 w-4" />
                               Estornar
@@ -516,25 +516,25 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
             )}
 
             {estornoAlvo && (
-              <div className="space-y-3 rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] p-4">
-                <div className="text-xs font-medium text-[#dc2626]">
+              <div className="space-y-3 rounded-lg border border-danger/25 bg-danger-soft p-4">
+                <div className="text-xs font-medium text-danger-text">
                   Estornar {formatCentsToBRL(estornoAlvo.valorCentavos)} (baixa de{' '}
                   {formatDateBR(estornoAlvo.dataOperacao)})
                 </div>
                 {modalErro && (
-                  <div className="rounded-lg border border-[#dc2626]/30 bg-white px-3 py-2 text-xs text-[#dc2626]">
+                  <div className="rounded-lg border border-danger/30 bg-surface px-3 py-2 text-xs text-danger-text">
                     {modalErro}
                   </div>
                 )}
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-[#171717]">
+                    <label className="mb-1 block text-xs font-medium text-ink">
                       Data do estorno
                     </label>
                     <DateInput valueISO={estornoData} onChangeISO={setEstornoData} />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs font-medium text-[#171717]">
+                    <label className="mb-1 block text-xs font-medium text-ink">
                       Motivo do estorno *
                     </label>
                     <input

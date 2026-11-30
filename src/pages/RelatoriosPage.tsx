@@ -146,16 +146,16 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[28px] font-medium leading-[1.15] text-[#171717]">
+        <h1 className="text-[28px] font-medium leading-[1.15] text-ink">
           Relatórios financeiros
         </h1>
-        <p className="mt-1 text-sm text-[#525252]">
+        <p className="mt-1 text-sm text-ink-2">
           Somas por fornecedor, total geral e exportação local em PDF ou Excel (.xlsx)
         </p>
       </div>
 
       {erro && (
-        <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-4 py-3 text-sm text-[#dc2626]">
+        <div className="rounded-lg border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger-text">
           {erro}
         </div>
       )}
@@ -163,7 +163,7 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
       <div className="surface-card space-y-4 p-6">
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Tipo de relatório
             </label>
             <select
@@ -180,7 +180,7 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Filtrar fornecedor (opcional)
             </label>
             <TerceiroCombobox value={terceiro} onSelect={setTerceiro} />
@@ -189,19 +189,19 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
 
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Data inicial
             </label>
             <DateInput valueISO={dataDe} onChangeISO={setDataDe} />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Data final
             </label>
             <DateInput valueISO={dataAte} onChangeISO={setDataAte} />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Situação
             </label>
             <select
@@ -216,7 +216,7 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Vencimento (R6)
             </label>
             <select
@@ -232,12 +232,12 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-          <label className="flex items-center gap-2 text-xs font-medium text-[#525252]">
+          <label className="flex items-center gap-2 text-xs font-medium text-ink-2">
             <input
               type="checkbox"
               checked={consolidado}
               onChange={(e) => setConsolidado(e.target.checked)}
-              className="rounded border-[#171717]/20 accent-[#0f5c4d]"
+              className="rounded border-ink/20 accent-accent dark:accent-accent-text"
             />
             Relatório consolidado (todas as empresas)
           </label>
@@ -259,7 +259,7 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
                   onClick={handleExportarPdf}
                   className="btn-secondary text-xs"
                 >
-                  <FileText strokeWidth={1.5} className="h-4 w-4 text-[#525252]" />
+                  <FileText strokeWidth={1.5} className="h-4 w-4 text-ink-2" />
                   Exportar PDF (.pdf)
                 </button>
                 <button
@@ -268,7 +268,7 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
                   onClick={handleExportarXlsx}
                   className="btn-secondary text-xs"
                 >
-                  <Download strokeWidth={1.5} className="h-4 w-4 text-[#525252]" />
+                  <Download strokeWidth={1.5} className="h-4 w-4 text-ink-2" />
                   {exporting ? 'Exportando...' : 'Exportar Excel (.xlsx)'}
                 </button>
               </>
@@ -281,17 +281,17 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
         <div className="space-y-6">
           {resultado.gruposFornecedores.length > 0 && (
             <div className="surface-card overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#171717]/[0.08] px-6 py-4">
-                <span className="text-sm font-medium text-[#171717]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/[0.08] px-6 py-4">
+                <span className="text-sm font-medium text-ink">
                   Resumo por fornecedor ({resultado.gruposFornecedores.length})
                 </span>
-                <span className="text-sm font-medium tabular-nums text-[#171717]">
+                <span className="text-sm font-medium tabular-nums text-ink">
                   Total geral: {formatCentsToBRL(resultado.totalCentavos)}
                 </span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#fafafa] text-[#525252]">
+                  <thead className="bg-canvas text-ink-2">
                     <tr>
                       <th className="px-4 py-3 font-medium">Código</th>
                       <th className="px-4 py-3 font-medium">CNPJ / CPF</th>
@@ -300,31 +300,31 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
                       <th className="px-4 py-3 text-right font-medium">Total do fornecedor</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#171717]/[0.06]">
+                  <tbody className="divide-y divide-ink/[0.06]">
                     {resultado.gruposFornecedores.map((g) => (
                       <tr
                         key={`${g.terceiroCodigo}-${g.terceiroDoc}`}
-                        className="transition-colors duration-150 hover:bg-[#fafafa]"
+                        className="transition-colors duration-150 hover:bg-canvas"
                       >
-                        <td className="px-4 py-3 font-mono font-medium text-[#171717]">
+                        <td className="px-4 py-3 font-mono font-medium text-ink">
                           {g.terceiroCodigo || '—'}
                         </td>
-                        <td className="px-4 py-3 font-mono text-[#525252]">
+                        <td className="px-4 py-3 font-mono text-ink-2">
                           {g.terceiroDoc || '—'}
                         </td>
-                        <td className="px-4 py-3 font-medium text-[#171717]">
+                        <td className="px-4 py-3 font-medium text-ink">
                           {g.terceiroNome}
                         </td>
-                        <td className="px-4 py-3 text-right tabular-nums text-[#525252]">
+                        <td className="px-4 py-3 text-right tabular-nums text-ink-2">
                           {g.itens.length}
                         </td>
-                        <td className="px-4 py-3 text-right font-medium tabular-nums text-[#171717]">
+                        <td className="px-4 py-3 text-right font-medium tabular-nums text-ink">
                           {formatCentsToBRL(g.totalCentavos)}
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot className="bg-[#f4f4f5] font-medium text-[#171717]">
+                  <tfoot className="bg-raised font-medium text-ink">
                     <tr>
                       <td className="px-4 py-3" colSpan={3}>
                         TOTAL GERAL (TODOS OS FORNECEDORES)
@@ -346,23 +346,23 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
           )}
 
           <div className="surface-card overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#171717]/[0.08] px-6 py-4">
-              <div className="text-sm font-medium text-[#171717]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/[0.08] px-6 py-4">
+              <div className="text-sm font-medium text-ink">
                 {resultado.titulo} ({resultado.linhas.filter((l) => !l.isSubtotal).length} itens)
               </div>
-              <div className="text-sm font-medium tabular-nums text-[#171717]">
+              <div className="text-sm font-medium tabular-nums text-ink">
                 Total geral: {formatCentsToBRL(resultado.totalCentavos)}
               </div>
             </div>
 
             {resultado.linhas.length === 0 ? (
-              <div className="p-8 text-center text-sm text-[#737373]">
+              <div className="p-8 text-center text-sm text-ink-3">
                 Nenhum registro encontrado para os filtros informados
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#fafafa] text-[#525252]">
+                  <thead className="bg-canvas text-ink-2">
                     <tr>
                       {resultado.colunas.map((c) => (
                         <th key={c} className="px-4 py-3 font-medium">
@@ -371,14 +371,14 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#171717]/[0.06]">
+                  <tbody className="divide-y divide-ink/[0.06]">
                     {resultado.linhas.map((row) => (
                       <tr
                         key={row.id}
                         className={
                           row.isSubtotal
-                            ? 'bg-[#eef5f3]/70 font-medium text-[#0f5c4d]'
-                            : 'transition-colors duration-150 hover:bg-[#fafafa]'
+                            ? 'bg-accent-soft/70 font-medium text-accent-text'
+                            : 'transition-colors duration-150 hover:bg-canvas'
                         }
                       >
                         {row.celulas.map((cell, i) => (
@@ -401,7 +401,7 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot className="bg-[#f4f4f5] font-medium text-[#171717]">
+                  <tfoot className="bg-raised font-medium text-ink">
                     <tr>
                       {resultado.linhaTotal.map((cell, i) => (
                         <td

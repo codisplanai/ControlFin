@@ -213,10 +213,10 @@ export function ImportacaoExcelPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-medium leading-[1.15] text-[#171717]">
+          <h1 className="text-[28px] font-medium leading-[1.15] text-ink">
             Importação local de devoluções
           </h1>
-          <p className="mt-1 text-sm text-[#525252]">
+          <p className="mt-1 text-sm text-ink-2">
             Leitura local em Web Worker sem alterar lançamentos existentes
           </p>
         </div>
@@ -226,18 +226,18 @@ export function ImportacaoExcelPage({
           onClick={handleBaixarModelo}
           className="btn-secondary text-xs"
         >
-          <Download strokeWidth={1.5} className="h-4 w-4 text-[#525252]" />
+          <Download strokeWidth={1.5} className="h-4 w-4 text-ink-2" />
           Baixar planilha modelo (.xlsx)
         </button>
       </div>
 
       {erro && (
-        <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-4 py-3 text-sm text-[#dc2626]">
+        <div className="rounded-lg border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger-text">
           {erro}
         </div>
       )}
       {resumoImportacao && (
-        <div className="rounded-lg border border-[#16a34a]/20 bg-[#f0fdf4] px-4 py-3 text-sm text-[#15803d]">
+        <div className="rounded-lg border border-success/20 bg-success-soft px-4 py-3 text-sm text-success-text">
           {resumoImportacao}
         </div>
       )}
@@ -245,7 +245,7 @@ export function ImportacaoExcelPage({
       <div className="surface-card space-y-4 p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Empresa destino *
             </label>
             <select
@@ -296,19 +296,19 @@ export function ImportacaoExcelPage({
           </div>
         </div>
 
-        <p className="text-xs text-[#737373]">
+        <p className="text-xs text-ink-3">
           Aceita planilhas exportadas do sistema (colhe{' '}
-          <code className="rounded bg-[#f4f4f5] px-1.5 py-0.5 text-[#171717]">Número Nota</code>,{' '}
-          <code className="rounded bg-[#f4f4f5] px-1.5 py-0.5 text-[#171717]">Dt.Escritur.</code>,{' '}
-          <code className="rounded bg-[#f4f4f5] px-1.5 py-0.5 text-[#171717]">Valor Contábil</code> e{' '}
-          <code className="rounded bg-[#f4f4f5] px-1.5 py-0.5 text-[#171717]">Terceiro</code>) ou a planilha modelo de 8 colunas.
+          <code className="rounded bg-raised px-1.5 py-0.5 text-ink">Número Nota</code>,{' '}
+          <code className="rounded bg-raised px-1.5 py-0.5 text-ink">Dt.Escritur.</code>,{' '}
+          <code className="rounded bg-raised px-1.5 py-0.5 text-ink">Valor Contábil</code> e{' '}
+          <code className="rounded bg-raised px-1.5 py-0.5 text-ink">Terceiro</code>) ou a planilha modelo de 8 colunas.
         </p>
       </div>
 
       {preview.length > 0 && (
         <div className="surface-card overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#171717]/[0.08] p-4">
-            <div className="text-sm font-medium text-[#171717]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/[0.08] p-4">
+            <div className="text-sm font-medium text-ink">
               Prévia da importação ({preview.length} nota(s))
             </div>
             <button
@@ -325,7 +325,7 @@ export function ImportacaoExcelPage({
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#fafafa] text-[#525252]">
+              <thead className="bg-canvas text-ink-2">
                 <tr>
                   <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium">Fornecedor</th>
@@ -335,22 +335,22 @@ export function ImportacaoExcelPage({
                   <th className="px-4 py-3 font-medium">Diagnóstico</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#171717]/[0.06]">
+              <tbody className="divide-y divide-ink/[0.06]">
                 {preview.map((g) => (
                   <tr
                     key={g.chaveGrupo}
-                    className="transition-colors duration-150 hover:bg-[#fafafa]"
+                    className="transition-colors duration-150 hover:bg-canvas"
                   >
                     <td className="px-4 py-3">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-xs font-medium ${
                           g.status === 'OK'
-                            ? 'border-[#16a34a]/20 bg-[#f0fdf4] text-[#15803d]'
+                            ? 'border-success/20 bg-success-soft text-success-text'
                             : g.status === 'DUPLICADA'
-                              ? 'border-[#b45309]/20 bg-[#fffbeb] text-[#b45309]'
+                              ? 'border-warn/20 bg-warn-soft text-warn-text'
                               : g.status === 'FORNECEDOR_NAO_CADASTRADO'
-                                ? 'border-[#0f5c4d]/20 bg-[#eef5f3] text-[#0f5c4d]'
-                                : 'border-[#dc2626]/20 bg-[#fef2f2] text-[#dc2626]'
+                                ? 'border-accent-text/20 bg-accent-soft text-accent-text'
+                                : 'border-danger/20 bg-danger-soft text-danger-text'
                         }`}
                       >
                         {g.status === 'OK'
@@ -365,41 +365,41 @@ export function ImportacaoExcelPage({
                     <td className="px-4 py-3">
                       {g.terceiroCodigo ? (
                         <div>
-                          <div className="font-medium text-[#171717]">
+                          <div className="font-medium text-ink">
                             {g.terceiroCodigo} — {g.terceiroNome}
                           </div>
-                          <div className="font-mono text-xs text-[#737373]">
+                          <div className="font-mono text-xs text-ink-3">
                             {g.terceiroDoc}
                           </div>
                         </div>
                       ) : (
-                        <div className="text-[#525252]">
+                        <div className="text-ink-2">
                           Cód: {g.codigoInformado || '—'} · Doc: {g.cnpjInformado || '—'}
                         </div>
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-mono font-medium text-[#171717]">
+                      <div className="font-mono font-medium text-ink">
                         NF {g.numeroNf}
                       </div>
-                      <div className="font-mono text-xs tabular-nums text-[#737373]">
+                      <div className="font-mono text-xs tabular-nums text-ink-3">
                         {g.dataEmissao ? formatDateBR(g.dataEmissao) : 'Data inválida'}
                       </div>
                     </td>
                     <td className="px-4 py-3">
                       {g.parcelas.map((p) => (
-                        <div key={p.linhaPlanilha} className="font-mono text-xs tabular-nums text-[#525252]">
+                        <div key={p.linhaPlanilha} className="font-mono text-xs tabular-nums text-ink-2">
                           {p.numeroFatura} · {p.vencimento ? formatDateBR(p.vencimento) : '—'} ·{' '}
                           {formatCentsToBRL(p.valorCentavos)}
                         </div>
                       ))}
                     </td>
-                    <td className="px-4 py-3 text-right font-medium tabular-nums text-[#171717]">
+                    <td className="px-4 py-3 text-right font-medium tabular-nums text-ink">
                       {formatCentsToBRL(g.valorTotalCentavos)}
                     </td>
                     <td className="px-4 py-3">
                       {g.mensagens.length > 0 && (
-                        <ul className="list-disc pl-4 text-[#525252]">
+                        <ul className="list-disc pl-4 text-ink-2">
                           {g.mensagens.map((m, i) => (
                             <li key={i}>{m}</li>
                           ))}
@@ -411,7 +411,7 @@ export function ImportacaoExcelPage({
                           onClick={() => abrirCadastroFornecedor(g)}
                           className="btn-secondary mt-2 px-3 py-1 text-xs"
                         >
-                          <Plus strokeWidth={1.5} className="h-4 w-4 text-[#0f5c4d]" />
+                          <Plus strokeWidth={1.5} className="h-4 w-4 text-accent-text" />
                           Cadastrar fornecedor
                         </button>
                       )}
@@ -425,21 +425,21 @@ export function ImportacaoExcelPage({
       )}
 
       {cadastroModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/40 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/45 dark:bg-scrim/70 p-4">
           <form
             onSubmit={handleSalvarFornecedorInline}
-            className="w-full max-w-md space-y-4 rounded-xl border border-[#171717]/[0.1] bg-white p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+            className="w-full max-w-md space-y-4 rounded-xl border border-ink/[0.1] bg-surface p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
           >
-            <h3 className="text-base font-medium text-[#171717]">
+            <h3 className="text-base font-medium text-ink">
               Cadastrar fornecedor ausente
             </h3>
             {modalErro && (
-              <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-3 py-2 text-xs text-[#dc2626]">
+              <div className="rounded-lg border border-danger/20 bg-danger-soft px-3 py-2 text-xs text-danger-text">
                 {modalErro}
               </div>
             )}
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#525252]">
+              <label className="mb-1 block text-xs font-medium text-ink-2">
                 Código
               </label>
               <input
@@ -450,7 +450,7 @@ export function ImportacaoExcelPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#525252]">
+              <label className="mb-1 block text-xs font-medium text-ink-2">
                 Razão social / Nome *
               </label>
               <input
@@ -462,7 +462,7 @@ export function ImportacaoExcelPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#525252]">
+              <label className="mb-1 block text-xs font-medium text-ink-2">
                 CNPJ / CPF *
               </label>
               <input

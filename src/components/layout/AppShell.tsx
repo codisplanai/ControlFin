@@ -12,8 +12,12 @@ import {
   Activity,
   Menu,
   X,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import type { Empresa } from '../../types/domain';
+import { useTheme } from '../../hooks/useTheme';
+import { ControlFinLogo } from '../ui/ControlFinLogo';
 
 export type AppRoute =
   | 'dashboard'
@@ -83,6 +87,7 @@ export function AppShell({
     typeof navigator !== 'undefined' ? navigator.onLine : true,
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isDark, toggleTheme } = useTheme();
 
   useEffect(() => {
     const onOnline = () => setOnline(true);
@@ -101,16 +106,16 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-[#171717]">
+    <div className="min-h-screen bg-canvas text-ink">
       {/* Barra superior calma */}
-      <header className="sticky top-0 z-30 h-14 border-b border-[#171717]/[0.08] bg-white">
+      <header className="sticky top-0 z-30 h-14 border-b border-ink/[0.08] bg-surface">
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="Abrir menu"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="rounded-lg p-2 text-[#525252] transition-colors duration-150 hover:bg-[#f4f4f5] lg:hidden"
+              className="rounded-lg p-2 text-ink-2 transition-colors duration-150 hover:bg-raised lg:hidden"
             >
               {mobileMenuOpen ? (
                 <X strokeWidth={1.5} className="h-4 w-4" />
@@ -118,11 +123,9 @@ export function AppShell({
                 <Menu strokeWidth={1.5} className="h-4 w-4" />
               )}
             </button>
-            <div className="flex items-baseline gap-3">
-              <span className="text-base font-semibold text-[#171717]">
-                ControlFin
-              </span>
-              <span className="hidden text-xs text-[#737373] sm:inline">
+            <div className="flex items-center gap-3">
+              <ControlFinLogo className="h-[22px] w-auto shrink-0" />
+              <span className="hidden text-xs text-ink-3 sm:inline">
                 Controle Financeiro Multiempresas
               </span>
             </div>
@@ -132,7 +135,7 @@ export function AppShell({
             <div className="flex items-center gap-2">
               <label
                 htmlFor="empresa-ativa-select"
-                className="hidden text-xs font-medium text-[#525252] sm:inline"
+                className="hidden text-xs font-medium text-ink-2 sm:inline"
               >
                 Empresa
               </label>
@@ -143,7 +146,7 @@ export function AppShell({
                 onChange={(e) => {
                   if (e.target.value) onSelectEmpresa(e.target.value);
                 }}
-                className="h-9 min-w-[200px] max-w-[320px] rounded-lg border border-[#171717]/[0.14] bg-[#fafafa] px-3 text-xs font-medium text-[#171717] transition-colors duration-150 focus:border-[#0f5c4d] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0f5c4d]"
+                className="h-9 min-w-[200px] max-w-[320px] rounded-lg border border-ink/[0.14] bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 focus:border-accent-text focus:bg-surface focus:outline-none focus:ring-1 focus:ring-accent-text"
               >
                 {empresas.length === 0 ? (
                   <option value="">Cadastre uma empresa</option>
@@ -165,17 +168,31 @@ export function AppShell({
 
             <div
               title="Processamento e armazenamento 100% local via IndexedDB"
-              className="hidden items-center gap-2 text-xs text-[#525252] md:flex"
+              className="hidden items-center gap-2 text-xs text-ink-2 md:flex"
             >
               <span
                 className={`h-2 w-2 rounded-full ${
-                  online ? 'bg-[#16a34a]' : 'bg-[#b45309]'
+                  online ? 'bg-success' : 'bg-warn'
                 }`}
               />
               <span className="font-mono">
                 {online ? 'Local • IndexedDB' : 'Offline • IndexedDB'}
               </span>
             </div>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
+              title={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-ink/[0.12] bg-surface text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent-text/20"
+            >
+              {isDark ? (
+                <Sun strokeWidth={1.5} className="h-4 w-4" />
+              ) : (
+                <Moon strokeWidth={1.5} className="h-4 w-4" />
+              )}
+            </button>
           </div>
         </div>
       </header>
@@ -185,12 +202,12 @@ export function AppShell({
         <aside
           className={`${
             mobileMenuOpen ? 'block' : 'hidden'
-          } fixed inset-y-0 left-0 top-14 z-20 w-64 shrink-0 border-r border-[#171717]/[0.08] bg-white p-4 lg:static lg:block lg:min-h-[calc(100vh-56px)]`}
+          } fixed inset-y-0 left-0 top-14 z-20 w-64 shrink-0 border-r border-ink/[0.08] bg-surface p-4 lg:static lg:block lg:min-h-[calc(100vh-56px)]`}
         >
           <nav aria-label="Menu principal" className="space-y-6">
             {NAV_GROUPS.map((group) => (
               <div key={group.label}>
-                <div className="px-3 pb-2 text-xs font-medium text-[#737373]">
+                <div className="px-3 pb-2 text-xs font-medium text-ink-3">
                   {group.label}
                 </div>
                 <div className="space-y-1">
@@ -204,14 +221,14 @@ export function AppShell({
                         onClick={() => handleNav(item.id)}
                         className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors duration-150 ${
                           active
-                            ? 'bg-[#eef5f3] font-medium text-[#0f5c4d]'
-                            : 'text-[#525252] hover:bg-[#f4f4f5] hover:text-[#171717]'
+                            ? 'bg-accent-soft font-medium text-accent-text'
+                            : 'text-ink-2 hover:bg-raised hover:text-ink'
                         }`}
                       >
                         <Icon
                           strokeWidth={1.5}
                           className={`h-4 w-4 shrink-0 ${
-                            active ? 'text-[#0f5c4d]' : 'text-[#737373]'
+                            active ? 'text-accent-text' : 'text-ink-3'
                           }`}
                         />
                         <span className="truncate">{item.label}</span>

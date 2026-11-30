@@ -15,31 +15,31 @@ export function StatusBadge({ tipo, status, vencimento }: StatusBadgeProps) {
     (status === 'ABERTA' || status === 'PARCIAL');
 
   let label = '';
-  let dotColor = 'bg-[#737373]';
-  let textColor = 'text-[#525252] border-[#171717]/[0.1] bg-[#f4f4f5]';
+  let dotColor = 'bg-ink-3';
+  let textColor = 'text-ink-2 border-ink/[0.1] bg-raised';
 
   if (status === 'CANCELADA') {
     label = 'Cancelada';
-    dotColor = 'bg-[#737373]';
-    textColor = 'text-[#737373] border-[#171717]/[0.08] bg-[#f4f4f5] line-through';
+    dotColor = 'bg-ink-3';
+    textColor = 'text-ink-3 border-ink/[0.08] bg-raised line-through';
   } else if (status === 'QUITADA') {
     label = tipo === 'PAGAR' ? 'Quitada' : 'Recebida / Quitada';
-    dotColor = 'bg-[#16a34a]';
-    textColor = 'text-[#15803d] border-[#16a34a]/20 bg-[#f0fdf4]';
+    dotColor = 'bg-success';
+    textColor = 'text-success-text border-success/20 bg-success-soft';
   } else if (status === 'PARCIAL') {
     label = tipo === 'PAGAR' ? 'Parcialmente paga' : 'Parcialmente recebida';
-    dotColor = isVencida ? 'bg-[#dc2626]' : 'bg-[#b45309]';
+    dotColor = isVencida ? 'bg-danger' : 'bg-warn';
     textColor = isVencida
-      ? 'text-[#dc2626] border-[#dc2626]/20 bg-[#fef2f2]'
-      : 'text-[#b45309] border-[#b45309]/20 bg-[#fffbeb]';
+      ? 'text-danger-text border-danger/20 bg-danger-soft'
+      : 'text-warn-text border-warn/20 bg-warn-soft';
   } else if (isVencida) {
     label = 'Vencida';
-    dotColor = 'bg-[#dc2626]';
-    textColor = 'text-[#dc2626] border-[#dc2626]/20 bg-[#fef2f2]';
+    dotColor = 'bg-danger';
+    textColor = 'text-danger-text border-danger/20 bg-danger-soft';
   } else {
     label = 'Aberta';
-    dotColor = 'bg-[#0f5c4d]';
-    textColor = 'text-[#0f5c4d] border-[#0f5c4d]/20 bg-[#eef5f3]';
+    dotColor = 'bg-accent-text';
+    textColor = 'text-accent-text border-accent-text/20 bg-accent-soft';
   }
 
   return (

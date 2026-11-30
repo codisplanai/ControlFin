@@ -92,7 +92,7 @@ export function TerceiroCombobox({
       <div className="relative">
         <Search
           strokeWidth={1.5}
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]"
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
         />
         <input
           type="text"
@@ -106,7 +106,7 @@ export function TerceiroCombobox({
             if (value) onSelect(null);
           }}
           onKeyDown={handleKeyDown}
-          className="w-full rounded-lg border border-[#171717]/[0.14] bg-white pl-9 pr-8 py-2 text-sm text-[#171717] placeholder:text-[#737373] transition-colors duration-150 focus:border-[#0f5c4d] focus:outline-none focus:ring-1 focus:ring-[#0f5c4d] disabled:bg-[#f4f4f5]"
+          className="w-full rounded-lg border border-ink/[0.14] bg-surface pl-9 pr-8 py-2 text-sm text-ink placeholder:text-ink-3 transition-colors duration-150 focus:border-accent-text focus:outline-none focus:ring-1 focus:ring-accent-text disabled:bg-raised"
         />
         {(query || value) && !disabled && (
           <button
@@ -117,7 +117,7 @@ export function TerceiroCombobox({
               onSelect(null);
               setOpen(true);
             }}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#737373] hover:text-[#171717]"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-ink-3 hover:text-ink"
           >
             <X strokeWidth={1.5} className="h-4 w-4" />
           </button>
@@ -127,10 +127,10 @@ export function TerceiroCombobox({
       {open && (
         <div
           role="listbox"
-          className="absolute z-40 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-[#171717]/[0.1] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+          className="absolute z-40 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-ink/[0.1] bg-surface shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
         >
           {results.length === 0 ? (
-            <div className="px-3 py-2 text-xs text-[#737373]">
+            <div className="px-3 py-2 text-xs text-ink-3">
               Nenhum fornecedor encontrado para &ldquo;{query}&rdquo;
             </div>
           ) : (
@@ -144,18 +144,18 @@ export function TerceiroCombobox({
                 onClick={() => pick(item)}
                 className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-xs transition-colors duration-150 ${
                   idx === activeIndex
-                    ? 'bg-[#eef5f3] text-[#0f5c4d]'
-                    : 'text-[#525252] hover:bg-[#f4f4f5]'
+                    ? 'bg-accent-soft text-accent-text'
+                    : 'text-ink-2 hover:bg-raised'
                 }`}
               >
                 <div className="min-w-0 truncate">
-                  <span className="font-mono font-medium text-[#171717]">{item.codigo}</span>
-                  <span className="mx-1.5 text-[#737373]">—</span>
-                  <span className="font-medium text-[#171717]">
+                  <span className="font-mono font-medium text-ink">{item.codigo}</span>
+                  <span className="mx-1.5 text-ink-3">—</span>
+                  <span className="font-medium text-ink">
                     {item.razaoSocial || '(Sem razão social)'}
                   </span>
                 </div>
-                <span className="shrink-0 font-mono text-xs text-[#737373]">
+                <span className="shrink-0 font-mono text-xs text-ink-3">
                   {item.documentoOriginal}
                 </span>
               </button>

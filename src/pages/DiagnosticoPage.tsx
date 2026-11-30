@@ -87,10 +87,10 @@ export function DiagnosticoPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-medium leading-[1.15] text-[#171717]">
+          <h1 className="text-[28px] font-medium leading-[1.15] text-ink">
             Diagnóstico do PWA
           </h1>
-          <p className="mt-1 text-sm text-[#525252]">
+          <p className="mt-1 text-sm text-ink-2">
             Armazenamento persistente, Service Worker e integridade do IndexedDB
           </p>
         </div>
@@ -101,7 +101,7 @@ export function DiagnosticoPage() {
             onClick={refreshDiagnostics}
             className="btn-secondary text-xs"
           >
-            <RefreshCw strokeWidth={1.5} className="h-4 w-4 text-[#525252]" />
+            <RefreshCw strokeWidth={1.5} className="h-4 w-4 text-ink-2" />
             Reverificar
           </button>
           <button
@@ -117,17 +117,17 @@ export function DiagnosticoPage() {
 
       <div className="grid gap-4 md:grid-cols-3">
         <div className="surface-card space-y-2 p-4">
-          <div className="text-xs font-medium text-[#737373]">
+          <div className="text-xs font-medium text-ink-3">
             Service Worker (offline)
           </div>
-          <div className="text-sm font-medium text-[#171717]">{swStatus}</div>
+          <div className="text-sm font-medium text-ink">{swStatus}</div>
         </div>
 
         <div className="surface-card space-y-2 p-4">
-          <div className="text-xs font-medium text-[#737373]">
+          <div className="text-xs font-medium text-ink-3">
             Persistência (storage.persist)
           </div>
-          <div className="text-sm font-medium text-[#171717]">
+          <div className="text-sm font-medium text-ink">
             {persisted === true
               ? 'Ativada — protegida contra limpeza automática'
               : persisted === false
@@ -146,14 +146,14 @@ export function DiagnosticoPage() {
         </div>
 
         <div className="surface-card space-y-2 p-4">
-          <div className="text-xs font-medium text-[#737373]">
+          <div className="text-xs font-medium text-ink-3">
             IndexedDB e espaço em disco
           </div>
-          <div className="text-sm font-medium text-[#171717]">
+          <div className="text-sm font-medium text-ink">
             Integridade: {healthOk ? 'OK' : 'Verificando'}
           </div>
           {estimate && (
-            <div className="font-mono text-xs tabular-nums text-[#525252]">
+            <div className="font-mono text-xs tabular-nums text-ink-2">
               Uso: {formatMB(estimate.usage)} / Cota: {formatMB(estimate.quota)}
             </div>
           )}
@@ -162,7 +162,7 @@ export function DiagnosticoPage() {
 
       {counts && (
         <div className="surface-card p-6">
-          <h2 className="mb-4 text-sm font-medium text-[#171717]">
+          <h2 className="mb-4 text-sm font-medium text-ink">
             Registros armazenados localmente
           </h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
@@ -176,15 +176,15 @@ export function DiagnosticoPage() {
       )}
 
       <div className="surface-card overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#171717]/[0.08] px-6 py-4">
-          <h2 className="text-sm font-medium text-[#171717]">
+        <div className="flex items-center justify-between border-b border-ink/[0.08] px-6 py-4">
+          <h2 className="text-sm font-medium text-ink">
             Logs técnicos locais ({logs.length})
           </h2>
           {logs.length > 0 && (
             <button
               type="button"
               onClick={() => limparLogsSistema()}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#dc2626] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-danger-text hover:underline"
             >
               <Trash2 strokeWidth={1.5} className="h-4 w-4" />
               Limpar logs
@@ -192,24 +192,24 @@ export function DiagnosticoPage() {
           )}
         </div>
         {logs.length === 0 ? (
-          <div className="p-6 text-center text-xs text-[#737373]">
+          <div className="p-6 text-center text-xs text-ink-3">
             Nenhum erro ou evento registrado
           </div>
         ) : (
-          <div className="max-h-72 divide-y divide-[#171717]/[0.06] overflow-y-auto text-xs">
+          <div className="max-h-72 divide-y divide-ink/[0.06] overflow-y-auto text-xs">
             {logs.map((l) => (
               <div key={l.id} className="px-6 py-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono font-medium text-[#171717]">
+                  <span className="font-mono font-medium text-ink">
                     [{l.nivel}] {l.modulo}
                   </span>
-                  <span className="font-mono text-[#737373]">
+                  <span className="font-mono text-ink-3">
                     {new Date(l.criadoEm).toLocaleString('pt-BR')}
                   </span>
                 </div>
-                <div className="mt-1 text-[#525252]">{l.mensagem}</div>
+                <div className="mt-1 text-ink-2">{l.mensagem}</div>
                 {l.detalhes && (
-                  <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-[#fafafa] p-2 font-mono text-xs text-[#737373]">
+                  <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-canvas p-2 font-mono text-xs text-ink-3">
                     {l.detalhes}
                   </pre>
                 )}
@@ -224,9 +224,9 @@ export function DiagnosticoPage() {
 
 function Stat({ label, val }: { label: string; val: number }) {
   return (
-    <div className="rounded-lg border border-[#171717]/[0.08] bg-[#fafafa] p-4">
-      <div className="text-xs text-[#525252]">{label}</div>
-      <div className="mt-2 text-2xl font-medium leading-none tabular-nums text-[#171717]">
+    <div className="rounded-lg border border-ink/[0.08] bg-canvas p-4">
+      <div className="text-xs text-ink-2">{label}</div>
+      <div className="mt-2 text-2xl font-medium leading-none tabular-nums text-ink">
         {val.toLocaleString('pt-BR')}
       </div>
     </div>

@@ -199,10 +199,10 @@ export function TerceirosPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[28px] font-medium leading-[1.15] text-[#171717]">
+        <h1 className="text-[28px] font-medium leading-[1.15] text-ink">
           Cadastro de terceiros
         </h1>
-        <p className="mt-1 text-sm text-[#525252] tabular-nums">
+        <p className="mt-1 text-sm text-ink-2 tabular-nums">
           Base compartilhada entre empresas — {totalTerceiros.toLocaleString('pt-BR')}{' '}
           registros no IndexedDB
         </p>
@@ -212,14 +212,14 @@ export function TerceirosPage() {
       <div className="surface-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-medium text-[#171717]">
+            <h2 className="text-sm font-medium text-ink">
               Importar base local de cadtercsimples.pdf
             </h2>
-            <p className="mt-1 text-xs text-[#525252]">
+            <p className="mt-1 text-xs text-ink-2">
               Leitura local em Web Worker preservando códigos originais e documentos
             </p>
             {pdfInfo?.importados && !pdfRunning && (
-              <p className="mt-2 font-mono text-xs tabular-nums text-[#0f5c4d]">
+              <p className="mt-2 font-mono text-xs tabular-nums text-accent-text">
                 Última importação: {pdfInfo.importados.toLocaleString('pt-BR')} registros em{' '}
                 {pdfInfo.totalPaginas} páginas
               </p>
@@ -238,7 +238,7 @@ export function TerceirosPage() {
               </button>
             ) : (
               <label className="btn-secondary cursor-pointer text-xs">
-                <FileUp strokeWidth={1.5} className="h-4 w-4 text-[#525252]" />
+                <FileUp strokeWidth={1.5} className="h-4 w-4 text-ink-2" />
                 Selecionar cadtercsimples.pdf
                 <input
                   type="file"
@@ -257,7 +257,7 @@ export function TerceirosPage() {
 
         {pdfProgress && pdfRunning && (
           <div className="mt-4 space-y-2">
-            <div className="flex justify-between text-xs tabular-nums text-[#525252]">
+            <div className="flex justify-between text-xs tabular-nums text-ink-2">
               <span>
                 Página {pdfProgress.paginaAtual} de {pdfProgress.totalPaginas || '...'}
               </span>
@@ -265,9 +265,9 @@ export function TerceirosPage() {
                 {pdfProgress.importados.toLocaleString('pt-BR')} terceiros processados
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded bg-[#f4f4f5]">
+            <div className="h-2 w-full overflow-hidden rounded bg-raised">
               <div
-                className="h-full bg-[#0f5c4d] transition-[width] duration-150"
+                className="h-full bg-accent-text transition-[width] duration-150"
                 style={{
                   width: pdfProgress.totalPaginas
                     ? `${Math.min(
@@ -287,8 +287,8 @@ export function TerceirosPage() {
           <div
             className={`mt-4 rounded-lg border px-4 py-3 text-xs ${
               pdfMessage.tone === 'ok'
-                ? 'border-[#16a34a]/20 bg-[#f0fdf4] text-[#15803d]'
-                : 'border-[#dc2626]/20 bg-[#fef2f2] text-[#dc2626]'
+                ? 'border-success/20 bg-success-soft text-success-text'
+                : 'border-danger/20 bg-danger-soft text-danger-text'
             }`}
           >
             {pdfMessage.text}
@@ -302,14 +302,14 @@ export function TerceirosPage() {
           className="surface-card h-fit space-y-4 p-6"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-[#171717]">
+            <h2 className="text-sm font-medium text-ink">
               {modoEdicao ? 'Editar terceiro' : 'Novo terceiro'}
             </h2>
             {modoEdicao && (
               <button
                 type="button"
                 onClick={limparForm}
-                className="text-xs text-[#525252] hover:underline"
+                className="text-xs text-ink-2 hover:underline"
               >
                 Cancelar
               </button>
@@ -317,7 +317,7 @@ export function TerceirosPage() {
           </div>
 
           {erroForm && (
-            <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 text-xs text-[#dc2626]">
+            <div className="rounded-lg border border-danger/20 bg-danger-soft p-3 text-xs text-danger-text">
               <p>{erroForm}</p>
               {duplicadoExistente && (
                 <button
@@ -332,21 +332,21 @@ export function TerceirosPage() {
           )}
 
           {sucessoForm && (
-            <div className="rounded-lg border border-[#16a34a]/20 bg-[#f0fdf4] p-3 text-xs text-[#15803d]">
+            <div className="rounded-lg border border-success/20 bg-success-soft p-3 text-xs text-success-text">
               {sucessoForm}
             </div>
           )}
 
           <div>
             <div className="mb-1 flex items-center justify-between">
-              <label className="block text-xs font-medium text-[#525252]">
+              <label className="block text-xs font-medium text-ink-2">
                 Código do terceiro
               </label>
               {!modoEdicao && (
                 <button
                   type="button"
                   onClick={handleGerarCodigo}
-                  className="text-xs font-medium text-[#0f5c4d] hover:underline"
+                  className="text-xs font-medium text-accent-text hover:underline"
                 >
                   Gerar automático
                 </button>
@@ -363,7 +363,7 @@ export function TerceirosPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Razão social / Nome *
             </label>
             <input
@@ -376,7 +376,7 @@ export function TerceirosPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               CNPJ / CPF *
             </label>
             <input
@@ -390,7 +390,7 @@ export function TerceirosPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Telefone (opcional)
             </label>
             <input
@@ -402,7 +402,7 @@ export function TerceirosPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Observações (opcional)
             </label>
             <textarea
@@ -428,11 +428,11 @@ export function TerceirosPage() {
         </form>
 
         <div className="surface-card overflow-hidden lg:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#171717]/[0.08] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/[0.08] p-4">
             <div className="relative min-w-[240px] flex-1">
               <Search
                 strokeWidth={1.5}
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
               />
               <input
                 type="text"
@@ -445,19 +445,19 @@ export function TerceirosPage() {
                 className="field-control pl-9"
               />
             </div>
-            <span className="font-mono text-xs text-[#737373]">
+            <span className="font-mono text-xs text-ink-3">
               50 por página
             </span>
           </div>
 
           {listagem.itens.length === 0 ? (
-            <div className="p-8 text-center text-sm text-[#737373]">
+            <div className="p-8 text-center text-sm text-ink-3">
               Nenhum terceiro encontrado
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#fafafa] text-[#525252]">
+                <thead className="bg-canvas text-ink-2">
                   <tr>
                     <th className="px-4 py-3 font-medium">Código</th>
                     <th className="px-4 py-3 font-medium">CNPJ / CPF</th>
@@ -466,25 +466,25 @@ export function TerceirosPage() {
                     <th className="px-4 py-3 text-right font-medium">Ação</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#171717]/[0.06]">
+                <tbody className="divide-y divide-ink/[0.06]">
                   {listagem.itens.map((t) => (
                     <tr
                       key={t.codigo}
-                      className="transition-colors duration-150 hover:bg-[#fafafa]"
+                      className="transition-colors duration-150 hover:bg-canvas"
                     >
-                      <td className="px-4 py-2 font-mono font-medium text-[#171717]">
+                      <td className="px-4 py-2 font-mono font-medium text-ink">
                         {t.codigo}
                       </td>
-                      <td className="px-4 py-2 font-mono text-[#525252]">
+                      <td className="px-4 py-2 font-mono text-ink-2">
                         {t.documentoOriginal}
                       </td>
-                      <td className="px-4 py-2 text-[#171717]">
+                      <td className="px-4 py-2 text-ink">
                         {t.razaoSocial || (
-                          <span className="text-[#737373]">(Sem razão social)</span>
+                          <span className="text-ink-3">(Sem razão social)</span>
                         )}
                       </td>
                       <td className="px-4 py-2">
-                        <span className="rounded bg-[#f4f4f5] px-2 py-0.5 font-mono text-xs text-[#525252]">
+                        <span className="rounded bg-raised px-2 py-0.5 font-mono text-xs text-ink-2">
                           {t.origem}
                         </span>
                       </td>
@@ -492,7 +492,7 @@ export function TerceirosPage() {
                         <button
                           type="button"
                           onClick={() => abrirEdicao(t)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#171717]/[0.12] bg-white px-3 py-1 text-xs font-medium text-[#525252] transition-colors duration-150 hover:bg-[#f4f4f5] hover:text-[#171717]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-ink/[0.12] bg-surface px-3 py-1 text-xs font-medium text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
                         >
                           <Edit2 strokeWidth={1.5} className="h-4 w-4" />
                           Editar

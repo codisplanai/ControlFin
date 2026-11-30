@@ -274,7 +274,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
 
   if (!empresaAtiva) {
     return (
-      <div className="surface-card p-6 text-sm text-[#525252]">
+      <div className="surface-card p-6 text-sm text-ink-2">
         Selecione ou cadastre uma empresa no topo para lançar {tituloModulo.toLowerCase()}
       </div>
     );
@@ -283,21 +283,21 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[28px] font-medium leading-[1.15] text-[#171717]">
+        <h1 className="text-[28px] font-medium leading-[1.15] text-ink">
           {tituloModulo}
         </h1>
-        <p className="mt-1 text-sm text-[#525252]">
+        <p className="mt-1 text-sm text-ink-2">
           {empresaAtiva.codigo} — {empresaAtiva.razaoSocial}
         </p>
       </div>
 
       {erroForm && (
-        <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-4 py-3 text-sm text-[#dc2626]">
+        <div className="rounded-lg border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger-text">
           {erroForm}
         </div>
       )}
       {sucessoForm && (
-        <div className="rounded-lg border border-[#16a34a]/20 bg-[#f0fdf4] px-4 py-3 text-sm text-[#15803d]">
+        <div className="rounded-lg border border-success/20 bg-success-soft px-4 py-3 text-sm text-success-text">
           {sucessoForm}
         </div>
       )}
@@ -305,7 +305,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
       {/* Formulário de Lançamento */}
       <form onSubmit={handleSubmit} className="surface-card space-y-4 p-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-medium text-[#171717]">
+          <h2 className="text-sm font-medium text-ink">
             {editandoTituloId
               ? `Editando NF ${numeroNf}`
               : isPagar
@@ -316,7 +316,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
             <button
               type="button"
               onClick={limparFormulario}
-              className="text-xs text-[#525252] hover:underline"
+              className="text-xs text-ink-2 hover:underline"
             >
               Cancelar edição
             </button>
@@ -325,26 +325,26 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
 
         <div className="grid gap-4 md:grid-cols-12">
           <div className="md:col-span-6">
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Fornecedor *
             </label>
             <TerceiroCombobox value={terceiroSel} onSelect={setTerceiroSel} />
             {terceiroSel && (
-              <p className="mt-1 font-mono text-xs text-[#525252]">
+              <p className="mt-1 font-mono text-xs text-ink-2">
                 {terceiroSel.codigo} · {terceiroSel.documentoOriginal} · {terceiroSel.razaoSocial}
               </p>
             )}
           </div>
 
           <div className="md:col-span-2">
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Data da NF *
             </label>
             <DateInput valueISO={dataEmissao} onChangeISO={setDataEmissao} required />
           </div>
 
           <div className="md:col-span-2">
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Número da NF *
             </label>
             <input
@@ -358,7 +358,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
           </div>
 
           <div className="md:col-span-2">
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Qtd. parcelas *
             </label>
             <input
@@ -375,7 +375,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
 
         <div className="grid gap-4 md:grid-cols-12">
           <div className="md:col-span-3">
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Valor total da nota *
             </label>
             <MoneyInput
@@ -384,7 +384,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
             />
           </div>
           <div className="md:col-span-9">
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Observações (opcional)
             </label>
             <input
@@ -397,16 +397,16 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
           </div>
         </div>
 
-        <div className="space-y-3 rounded-lg border border-[#171717]/[0.08] bg-[#fafafa] p-4">
+        <div className="space-y-3 rounded-lg border border-ink/[0.08] bg-canvas p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#171717]">
+            <span className="text-xs font-medium text-ink">
               Divisão das faturas ({parcelasForm.length})
             </span>
             <span
               className={`font-mono text-xs font-medium tabular-nums ${
                 divergenciaCentavos === 0 && valorTotalCentavos > 0
-                  ? 'text-[#0f5c4d]'
-                  : 'text-[#dc2626]'
+                  ? 'text-accent-text'
+                  : 'text-danger-text'
               }`}
             >
               Soma: {formatCentsToBRL(somaParcelas)}
@@ -419,11 +419,11 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
             {parcelasForm.map((p, idx) => (
               <div
                 key={idx}
-                className="space-y-2 rounded-lg border border-[#171717]/[0.08] bg-white p-3"
+                className="space-y-2 rounded-lg border border-ink/[0.08] bg-surface p-3"
               >
                 <div className="flex items-center gap-2">
                   <div className="w-28">
-                    <label className="mb-1 block text-xs text-[#737373]">Fatura</label>
+                    <label className="mb-1 block text-xs text-ink-3">Fatura</label>
                     <input
                       type="text"
                       value={p.numeroFatura}
@@ -436,7 +436,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
                     />
                   </div>
                   <div className="flex-1">
-                    <label className="mb-1 block text-xs text-[#737373]">Vencimento</label>
+                    <label className="mb-1 block text-xs text-ink-3">Vencimento</label>
                     <DateInput
                       valueISO={p.vencimento}
                       onChangeISO={(iso) => {
@@ -449,7 +449,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-[#737373]">Valor da parcela</label>
+                  <label className="mb-1 block text-xs text-ink-3">Valor da parcela</label>
                   <MoneyInput
                     valueCents={p.valorCentavos}
                     onChangeCents={(cents) => {
@@ -483,15 +483,15 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
 
       {/* Tabela de Lançamentos */}
       <div className="surface-card overflow-hidden">
-        <div className="flex flex-wrap items-end gap-3 border-b border-[#171717]/[0.08] p-4">
+        <div className="flex flex-wrap items-end gap-3 border-b border-ink/[0.08] p-4">
           <div className="relative min-w-[220px] flex-1">
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Buscar
             </label>
             <div className="relative">
               <Search
                 strokeWidth={1.5}
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
               />
               <input
                 type="text"
@@ -507,7 +507,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Situação
             </label>
             <select
@@ -529,7 +529,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Venc. de
             </label>
             <DateInput
@@ -542,7 +542,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Venc. até
             </label>
             <DateInput
@@ -555,7 +555,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#525252]">
+            <label className="mb-1 block text-xs font-medium text-ink-2">
               Ordenar por
             </label>
             <select
@@ -572,13 +572,13 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
         </div>
 
         {listagem.itens.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[#737373]">
+          <div className="p-8 text-center text-sm text-ink-3">
             Nenhum lançamento encontrado para os filtros atuais
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#fafafa] text-[#525252]">
+              <thead className="bg-canvas text-ink-2">
                 <tr>
                   <th className="px-4 py-3 font-medium">Fornecedor</th>
                   <th className="px-4 py-3 font-medium">NF / Fatura</th>
@@ -591,41 +591,41 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
                   <th className="px-4 py-3 text-right font-medium">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#171717]/[0.06]">
+              <tbody className="divide-y divide-ink/[0.06]">
                 {listagem.itens.map((row) => {
                   const { parcela, titulo } = row;
                   return (
                     <tr
                       key={parcela.id}
-                      className="transition-colors duration-150 hover:bg-[#fafafa]"
+                      className="transition-colors duration-150 hover:bg-canvas"
                     >
                       <td className="px-4 py-3">
-                        <div className="font-medium text-[#171717]">
+                        <div className="font-medium text-ink">
                           {titulo.terceiroCodigo} — {titulo.terceiroNomeSnapshot}
                         </div>
-                        <div className="font-mono text-xs text-[#737373]">
+                        <div className="font-mono text-xs text-ink-3">
                           {titulo.terceiroDocSnapshot}
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-mono text-[#171717]">
+                      <td className="px-4 py-3 font-mono text-ink">
                         <div>NF {titulo.numeroNf}</div>
-                        <div className="text-xs text-[#737373]">
+                        <div className="text-xs text-ink-3">
                           Fatura {parcela.numeroFatura}
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-mono tabular-nums text-[#525252]">
+                      <td className="px-4 py-3 font-mono tabular-nums text-ink-2">
                         {formatDateBR(titulo.dataEmissao)}
                       </td>
-                      <td className="px-4 py-3 font-mono font-medium tabular-nums text-[#171717]">
+                      <td className="px-4 py-3 font-mono font-medium tabular-nums text-ink">
                         {formatDateBR(parcela.vencimento)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[#525252]">
+                      <td className="px-4 py-3 text-right tabular-nums text-ink-2">
                         {formatCentsToBRL(parcela.valorCentavos)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[#0f5c4d]">
+                      <td className="px-4 py-3 text-right tabular-nums text-accent-text">
                         {formatCentsToBRL(parcela.valorBaixadoCentavos)}
                       </td>
-                      <td className="px-4 py-3 text-right font-medium tabular-nums text-[#171717]">
+                      <td className="px-4 py-3 text-right font-medium tabular-nums text-ink">
                         {formatCentsToBRL(parcela.saldoCentavos)}
                       </td>
                       <td className="px-4 py-3">
@@ -641,7 +641,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
                             type="button"
                             title="Histórico de baixas"
                             onClick={() => abrirHistorico(row)}
-                            className="rounded-lg border border-[#171717]/[0.1] p-1.5 text-[#525252] transition-colors duration-150 hover:bg-[#f4f4f5] hover:text-[#171717]"
+                            className="rounded-lg border border-ink/[0.1] p-1.5 text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
                           >
                             <History strokeWidth={1.5} className="h-4 w-4" />
                           </button>
@@ -651,7 +651,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
                                 type="button"
                                 title="Editar nota (antes de baixas)"
                                 onClick={() => handleEditarTitulo(row)}
-                                className="rounded-lg border border-[#171717]/[0.1] p-1.5 text-[#525252] transition-colors duration-150 hover:bg-[#f4f4f5] hover:text-[#171717]"
+                                className="rounded-lg border border-ink/[0.1] p-1.5 text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
                               >
                                 <Edit2 strokeWidth={1.5} className="h-4 w-4" />
                               </button>
@@ -662,7 +662,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
                                   setCancelTarget(row);
                                   setCancelMotivo('');
                                 }}
-                                className="rounded-lg border border-[#b45309]/25 p-1.5 text-[#b45309] transition-colors duration-150 hover:bg-[#fffbeb]"
+                                className="rounded-lg border border-warn/25 p-1.5 text-warn-text transition-colors duration-150 hover:bg-warn-soft"
                               >
                                 <Ban strokeWidth={1.5} className="h-4 w-4" />
                               </button>
@@ -670,7 +670,7 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
                                 type="button"
                                 title="Excluir nota (somente sem baixas)"
                                 onClick={() => setDeleteTarget(row)}
-                                className="rounded-lg border border-[#dc2626]/25 p-1.5 text-[#dc2626] transition-colors duration-150 hover:bg-[#fef2f2]"
+                                className="rounded-lg border border-danger/25 p-1.5 text-danger-text transition-colors duration-150 hover:bg-danger-soft"
                               >
                                 <Trash2 strokeWidth={1.5} className="h-4 w-4" />
                               </button>
@@ -696,16 +696,16 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
 
       {/* Modal Cancelar Nota */}
       {cancelTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/40 p-4">
-          <div className="w-full max-w-md space-y-4 rounded-xl border border-[#171717]/[0.1] bg-white p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
-            <h3 className="text-base font-medium text-[#171717]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/45 dark:bg-scrim/70 p-4">
+          <div className="w-full max-w-md space-y-4 rounded-xl border border-ink/[0.1] bg-surface p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+            <h3 className="text-base font-medium text-ink">
               Cancelar NF {cancelTarget.titulo.numeroNf}
             </h3>
-            <p className="text-xs text-[#525252]">
+            <p className="text-xs text-ink-2">
               Todas as parcelas desta nota serão marcadas como canceladas e o histórico será mantido.
             </p>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#525252]">
+              <label className="mb-1 block text-xs font-medium text-ink-2">
                 Motivo do cancelamento *
               </label>
               <input
@@ -754,27 +754,27 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
 
       {/* Modal Histórico da Parcela */}
       {historyModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/40 p-4">
-          <div className="w-full max-w-xl space-y-4 rounded-xl border border-[#171717]/[0.1] bg-white p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/45 dark:bg-scrim/70 p-4">
+          <div className="w-full max-w-xl space-y-4 rounded-xl border border-ink/[0.1] bg-surface p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-medium text-[#171717]">
+              <h3 className="text-base font-medium text-ink">
                 Histórico — NF {historyModal.item.titulo.numeroNf} ({historyModal.item.parcela.numeroFatura})
               </h3>
               <button
                 type="button"
                 onClick={() => setHistoryModal(null)}
-                className="rounded-lg p-1 text-[#737373] hover:text-[#171717]"
+                className="rounded-lg p-1 text-ink-3 hover:text-ink"
               >
                 <X strokeWidth={1.5} className="h-4 w-4" />
               </button>
             </div>
             {historyModal.baixas.length === 0 ? (
-              <p className="text-sm text-[#737373]">
+              <p className="text-sm text-ink-3">
                 Nenhuma baixa registrada nesta parcela
               </p>
             ) : (
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#fafafa] text-[#525252]">
+                <thead className="bg-canvas text-ink-2">
                   <tr>
                     <th className="px-3 py-2 font-medium">Data</th>
                     <th className="px-3 py-2 font-medium">Operação</th>
@@ -782,11 +782,11 @@ export function TitulosPage({ tipo, empresaAtiva }: TitulosPageProps) {
                     <th className="px-3 py-2 font-medium">Observação</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#171717]/[0.06]">
+                <tbody className="divide-y divide-ink/[0.06]">
                   {historyModal.baixas.map((b) => (
                     <tr
                       key={b.id}
-                      className={b.estornada === 1 ? 'bg-[#fafafa] text-[#737373] line-through' : ''}
+                      className={b.estornada === 1 ? 'bg-canvas text-ink-3 line-through' : ''}
                     >
                       <td className="px-3 py-2 font-mono tabular-nums">
                         {formatDateBR(b.dataOperacao)}

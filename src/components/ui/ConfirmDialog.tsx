@@ -26,14 +26,14 @@ export function ConfirmDialog({
   const btnStyle = variant === 'danger' ? 'btn-danger' : 'btn-primary';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/40 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/45 dark:bg-scrim/70 p-4">
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-md rounded-xl border border-[#171717]/[0.1] bg-white p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+        className="w-full max-w-md rounded-xl border border-ink/[0.1] bg-surface p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
       >
-        <h3 className="text-base font-medium text-[#171717]">{title}</h3>
-        <p className="mt-2 whitespace-pre-line text-sm text-[#525252]">{message}</p>
+        <h3 className="text-base font-medium text-ink">{title}</h3>
+        <p className="mt-2 whitespace-pre-line text-sm text-ink-2">{message}</p>
         <div className="mt-6 flex justify-end gap-2">
           <button
             type="button"

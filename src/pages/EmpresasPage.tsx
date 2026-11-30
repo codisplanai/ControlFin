@@ -95,22 +95,22 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-medium leading-[1.15] text-[#171717]">
+          <h1 className="text-[28px] font-medium leading-[1.15] text-ink">
             Empresas
           </h1>
-          <p className="mt-1 text-sm text-[#525252]">
+          <p className="mt-1 text-sm text-ink-2">
             Cada empresa mantém movimentos, baixas e relatórios isolados
           </p>
         </div>
 
-        <div className="flex rounded-lg border border-[#171717]/[0.1] bg-white p-1 text-xs font-medium">
+        <div className="flex rounded-lg border border-ink/[0.1] bg-surface p-1 text-xs font-medium">
           <button
             type="button"
             onClick={() => setAba('cadastro')}
             className={`rounded-[6px] px-3 py-1.5 transition-colors duration-150 ${
               aba === 'cadastro'
-                ? 'bg-[#0f5c4d] text-white'
-                : 'text-[#525252] hover:bg-[#f4f4f5]'
+                ? 'bg-accent text-white'
+                : 'text-ink-2 hover:bg-raised'
             }`}
           >
             Cadastro de empresas
@@ -120,8 +120,8 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
             onClick={() => setAba('legados')}
             className={`rounded-[6px] px-3 py-1.5 transition-colors duration-150 ${
               aba === 'legados'
-                ? 'bg-[#0f5c4d] text-white'
-                : 'text-[#525252] hover:bg-[#f4f4f5]'
+                ? 'bg-accent text-white'
+                : 'text-ink-2 hover:bg-raised'
             }`}
           >
             Lançamentos anteriores ({legados.length})
@@ -130,12 +130,12 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
       </div>
 
       {erro && (
-        <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-4 py-3 text-sm text-[#dc2626]">
+        <div className="rounded-lg border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger-text">
           {erro}
         </div>
       )}
       {sucesso && (
-        <div className="rounded-lg border border-[#16a34a]/20 bg-[#f0fdf4] px-4 py-3 text-sm text-[#15803d]">
+        <div className="rounded-lg border border-success/20 bg-success-soft px-4 py-3 text-sm text-success-text">
           {sucesso}
         </div>
       )}
@@ -147,14 +147,14 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
             className="surface-card h-fit space-y-4 p-6"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium text-[#171717]">
+              <h2 className="text-sm font-medium text-ink">
                 {editandoId ? 'Editar empresa' : 'Nova empresa'}
               </h2>
               {editandoId && (
                 <button
                   type="button"
                   onClick={limparForm}
-                  className="text-xs text-[#525252] hover:underline"
+                  className="text-xs text-ink-2 hover:underline"
                 >
                   Cancelar edição
                 </button>
@@ -162,7 +162,7 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#525252]">
+              <label className="mb-1 block text-xs font-medium text-ink-2">
                 Código único *
               </label>
               <input
@@ -176,7 +176,7 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#525252]">
+              <label className="mb-1 block text-xs font-medium text-ink-2">
                 Razão social / Nome *
               </label>
               <input
@@ -190,7 +190,7 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#525252]">
+              <label className="mb-1 block text-xs font-medium text-ink-2">
                 CNPJ (opcional)
               </label>
               <input
@@ -203,7 +203,7 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#525252]">
+              <label className="mb-1 block text-xs font-medium text-ink-2">
                 Situação
               </label>
               <select
@@ -231,11 +231,11 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
           </form>
 
           <div className="surface-card overflow-hidden lg:col-span-2">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#171717]/[0.08] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/[0.08] p-4">
               <div className="relative min-w-[220px] flex-1">
                 <Search
                   strokeWidth={1.5}
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
                 />
                 <input
                   type="text"
@@ -245,19 +245,19 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
                   className="field-control pl-9"
                 />
               </div>
-              <span className="font-mono text-xs tabular-nums text-[#737373]">
+              <span className="font-mono text-xs tabular-nums text-ink-3">
                 {empresas.length} empresa(s)
               </span>
             </div>
 
             {empresas.length === 0 ? (
-              <div className="p-8 text-center text-sm text-[#737373]">
+              <div className="p-8 text-center text-sm text-ink-3">
                 Nenhuma empresa cadastrada
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#fafafa] text-[#525252]">
+                  <thead className="bg-canvas text-ink-2">
                     <tr>
                       <th className="px-4 py-3 font-medium">Código</th>
                       <th className="px-4 py-3 font-medium">Empresa</th>
@@ -266,31 +266,31 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
                       <th className="px-4 py-3 text-right font-medium">Ações</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#171717]/[0.06]">
+                  <tbody className="divide-y divide-ink/[0.06]">
                     {empresas.map((emp) => {
                       const selecionada = emp.id === empresaAtivaId;
                       return (
                         <tr
                           key={emp.id}
                           className={`transition-colors duration-150 ${
-                            selecionada ? 'bg-[#eef5f3]/60' : 'hover:bg-[#fafafa]'
+                            selecionada ? 'bg-accent-soft/60' : 'hover:bg-canvas'
                           }`}
                         >
-                          <td className="px-4 py-3 font-mono font-medium text-[#171717]">
+                          <td className="px-4 py-3 font-mono font-medium text-ink">
                             {emp.codigo}
                           </td>
-                          <td className="px-4 py-3 font-medium text-[#171717]">
+                          <td className="px-4 py-3 font-medium text-ink">
                             {emp.razaoSocial}
                           </td>
-                          <td className="px-4 py-3 font-mono text-[#525252]">
+                          <td className="px-4 py-3 font-mono text-ink-2">
                             {emp.cnpj || '—'}
                           </td>
                           <td className="px-4 py-3">
                             <span
                               className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-xs font-medium ${
                                 emp.ativo === 1
-                                  ? 'border-[#16a34a]/20 bg-[#f0fdf4] text-[#15803d]'
-                                  : 'border-[#171717]/[0.08] bg-[#f4f4f5] text-[#737373]'
+                                  ? 'border-success/20 bg-success-soft text-success-text'
+                                  : 'border-ink/[0.08] bg-raised text-ink-3'
                               }`}
                             >
                               {emp.ativo === 1 ? 'Ativa' : 'Inativa'}
@@ -303,8 +303,8 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
                                 onClick={() => setEmpresaAtivaId(emp.id)}
                                 className={
                                   selecionada
-                                    ? 'inline-flex items-center gap-1.5 rounded-lg bg-[#0f5c4d] px-3 py-1.5 text-xs font-medium text-white'
-                                    : 'inline-flex items-center gap-1.5 rounded-lg border border-[#171717]/[0.12] bg-white px-3 py-1.5 text-xs font-medium text-[#171717] transition-colors duration-150 hover:bg-[#f4f4f5]'
+                                    ? 'inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white'
+                                    : 'inline-flex items-center gap-1.5 rounded-lg border border-ink/[0.12] bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-raised'
                                 }
                               >
                                 <Check strokeWidth={1.5} className="h-4 w-4" />
@@ -313,7 +313,7 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
                               <button
                                 type="button"
                                 onClick={() => iniciarEdicao(emp)}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-[#171717]/[0.12] bg-white px-3 py-1.5 text-xs font-medium text-[#525252] transition-colors duration-150 hover:bg-[#f4f4f5] hover:text-[#171717]"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-ink/[0.12] bg-surface px-3 py-1.5 text-xs font-medium text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
                               >
                                 <Edit2 strokeWidth={1.5} className="h-4 w-4" />
                                 Editar
@@ -333,10 +333,10 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
         <div className="surface-card space-y-4 p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-sm font-medium text-[#171717]">
+              <h2 className="text-sm font-medium text-ink">
                 Lançamentos anteriores sem vínculo de empresa
               </h2>
-              <p className="mt-1 text-xs text-[#525252]">
+              <p className="mt-1 text-xs text-ink-2">
                 Registros legados ficam isolados aqui até serem vinculados
               </p>
             </div>
@@ -368,13 +368,13 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
           </div>
 
           {legados.length === 0 ? (
-            <div className="rounded-lg border border-[#171717]/[0.08] bg-[#fafafa] p-6 text-center text-sm text-[#737373]">
+            <div className="rounded-lg border border-ink/[0.08] bg-canvas p-6 text-center text-sm text-ink-3">
               Nenhum lançamento sem empresa no banco local
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#fafafa] text-[#525252]">
+                <thead className="bg-canvas text-ink-2">
                   <tr>
                     <th className="px-4 py-3 font-medium">Tipo</th>
                     <th className="px-4 py-3 font-medium">Fornecedor</th>
@@ -383,7 +383,7 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
                     <th className="px-4 py-3 text-right font-medium">Valor</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#171717]/[0.06]">
+                <tbody className="divide-y divide-ink/[0.06]">
                   {legados.map((l) => (
                     <tr key={l.id}>
                       <td className="px-4 py-3">{l.tipo}</td>

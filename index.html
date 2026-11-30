@@ -6,10 +6,24 @@
     <meta name="theme-color" content="#fafafa" />
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
     <title>Controle Financeiro Multiempresas</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('controlfin:theme');
+          var dark =
+            saved === 'dark' ||
+            (saved !== 'light' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', dark);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#0a0a0a' : '#fafafa');
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#fafafa] text-[#171717] antialiased">
+  <body class="bg-canvas text-ink antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

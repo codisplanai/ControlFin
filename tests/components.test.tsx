@@ -6,6 +6,8 @@ import { TerceiroCombobox } from '../src/components/ui/TerceiroCombobox';
 import { ConfirmDialog } from '../src/components/ui/ConfirmDialog';
 import { RelatoriosPage } from '../src/pages/RelatoriosPage';
 import { ImportacaoExcelPage } from '../src/pages/ImportacaoExcelPage';
+import { AppShell } from '../src/components/layout/AppShell';
+import { THEME_STORAGE_KEY } from '../src/hooks/useTheme';
 import { criarEmpresa } from '../src/services/empresasService';
 
 describe('UI primitives', () => {
@@ -88,6 +90,37 @@ describe('UI primitives', () => {
     expect(select.value).toBe(e1.id);
     rerenderImp(<ImportacaoExcelPage empresas={[e1, e2]} empresaAtiva={e2} />);
     expect(select.value).toBe(e2.id);
+  });
+
+  it('renders ControlFin vector logo and toggles dark mode with persistence', () => {
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
+    document.documentElement.classList.remove('dark');
+
+    const { unmount } = render(
+      <AppShell
+        activeRoute="dashboard"
+        onNavigate={() => {}}
+        empresas={[]}
+        empresaAtiva={null}
+        onSelectEmpresa={() => {}}
+      >
+        <div>Conteudo</div>
+      </AppShell>,
+    );
+
+    expect(screen.getByRole('img', { name: 'ControlFin' })).toBeInTheDocument();
+
+    const toggle = screen.getByRole('button', { name: /Ativar modo escuro/i });
+    fireEvent.click(toggle);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+
+    const toggleLight = screen.getByRole('button', { name: /Ativar modo claro/i });
+    fireEvent.click(toggleLight);
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+
+    unmount();
   });
 });
 

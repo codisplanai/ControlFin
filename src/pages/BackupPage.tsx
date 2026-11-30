@@ -145,45 +145,45 @@ export function BackupPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[28px] font-medium leading-[1.15] text-[#171717]">
+        <h1 className="text-[28px] font-medium leading-[1.15] text-ink">
           Backup e restauração
         </h1>
-        <p className="mt-1 text-sm text-[#525252]">
+        <p className="mt-1 text-sm text-ink-2">
           Cópias locais em JSON assinadas com checksum SHA-256
         </p>
         {typeof ultimoBackupMeta?.valor === 'string' && (
-          <p className="mt-2 font-mono text-xs text-[#0f5c4d]">
+          <p className="mt-2 font-mono text-xs text-accent-text">
             Último backup: {new Date(ultimoBackupMeta.valor).toLocaleString('pt-BR')}
           </p>
         )}
       </div>
 
       {erro && (
-        <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-4 py-3 text-sm text-[#dc2626]">
+        <div className="rounded-lg border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger-text">
           {erro}
         </div>
       )}
       {mensagem && (
-        <div className="rounded-lg border border-[#16a34a]/20 bg-[#f0fdf4] px-4 py-3 text-sm text-[#15803d]">
+        <div className="rounded-lg border border-success/20 bg-success-soft px-4 py-3 text-sm text-success-text">
           {mensagem}
         </div>
       )}
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="surface-card space-y-4 p-6">
-          <h2 className="text-sm font-medium text-[#171717]">Exportar backup</h2>
-          <p className="text-xs leading-relaxed text-[#525252]">
+          <h2 className="text-sm font-medium text-ink">Exportar backup</h2>
+          <p className="text-xs leading-relaxed text-ink-2">
             O backup completo inclui toda a base de terceiros do PDF. O backup rápido exporta empresas, movimentos, baixas e apenas os terceiros utilizados ou manuais.
           </p>
 
           {exportando && (
             <div className="space-y-2">
-              <div className="text-xs tabular-nums text-[#525252]">
+              <div className="text-xs tabular-nums text-ink-2">
                 Gerando arquivo: {progresso}%
               </div>
-              <div className="h-2 w-full overflow-hidden rounded bg-[#f4f4f5]">
+              <div className="h-2 w-full overflow-hidden rounded bg-raised">
                 <div
-                  className="h-full bg-[#0f5c4d] transition-[width] duration-150"
+                  className="h-full bg-accent-text transition-[width] duration-150"
                   style={{ width: `${progresso}%` }}
                 />
               </div>
@@ -206,20 +206,20 @@ export function BackupPage() {
               onClick={() => handleExportar('RAPIDO')}
               className="btn-secondary text-xs"
             >
-              <Download strokeWidth={1.5} className="h-4 w-4 text-[#525252]" />
+              <Download strokeWidth={1.5} className="h-4 w-4 text-ink-2" />
               Backup rápido (.json)
             </button>
           </div>
         </div>
 
         <div className="surface-card space-y-4 p-6">
-          <h2 className="text-sm font-medium text-[#171717]">Restaurar backup</h2>
-          <p className="text-xs leading-relaxed text-[#525252]">
+          <h2 className="text-sm font-medium text-ink">Restaurar backup</h2>
+          <p className="text-xs leading-relaxed text-ink-2">
             A integridade do SHA-256 é validada antes de gravar no IndexedDB, criando um ponto de restauração automático.
           </p>
 
           <label className="btn-secondary inline-flex cursor-pointer text-xs">
-            <Upload strokeWidth={1.5} className="h-4 w-4 text-[#525252]" />
+            <Upload strokeWidth={1.5} className="h-4 w-4 text-ink-2" />
             Selecionar arquivo (.json)
             <input
               type="file"
@@ -234,7 +234,7 @@ export function BackupPage() {
           </label>
 
           {pontoAuto && (
-            <div className="space-y-2 rounded-lg border border-[#b45309]/25 bg-[#fffbeb] p-4 text-xs text-[#92400e]">
+            <div className="space-y-2 rounded-lg border border-warn/25 bg-warn-soft p-4 text-xs text-warn-text">
               <div className="flex items-center gap-2 font-medium">
                 <ShieldAlert strokeWidth={1.5} className="h-4 w-4 shrink-0" />
                 Ponto de restauração automático disponível
@@ -247,7 +247,7 @@ export function BackupPage() {
                 onClick={() => setConfirmRevertOpen(true)}
                 className="btn-secondary text-xs"
               >
-                <RotateCcw strokeWidth={1.5} className="h-4 w-4 text-[#525252]" />
+                <RotateCcw strokeWidth={1.5} className="h-4 w-4 text-ink-2" />
                 Desfazer última restauração
               </button>
             </div>
