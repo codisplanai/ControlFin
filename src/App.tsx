@@ -5,6 +5,9 @@ import { db, verifyDatabaseHealth } from './db/database';
 import { setEmpresaAtivaId } from './services/empresasService';
 import { logSistema } from './services/logger';
 import { AppShell, type AppRoute } from './components/layout/AppShell';
+import { DashboardPage } from './pages/DashboardPage';
+import { EmpresasPage } from './pages/EmpresasPage';
+import { TerceirosPage } from './pages/TerceirosPage';
 
 export function App() {
   const [route, setRoute] = useState<AppRoute>('dashboard');
@@ -93,9 +96,16 @@ export function App() {
       empresaAtiva={empresaAtiva}
       onSelectEmpresa={handleSelectEmpresa}
     >
-      <div className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">
-        Tela selecionada: <strong className="text-slate-900">{route}</strong>
-      </div>
+      {route === 'dashboard' && (
+        <DashboardPage empresaAtiva={empresaAtiva} onNavigate={setRoute} />
+      )}
+      {route === 'empresas' && <EmpresasPage empresaAtivaId={empresaAtiva?.id ?? null} />}
+      {route === 'terceiros' && <TerceirosPage />}
+      {route !== 'dashboard' && route !== 'empresas' && route !== 'terceiros' && (
+        <div className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">
+          Tela selecionada: <strong className="text-slate-900">{route}</strong>
+        </div>
+      )}
     </AppShell>
   );
 }
