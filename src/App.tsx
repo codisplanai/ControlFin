@@ -8,6 +8,8 @@ import { AppShell, type AppRoute } from './components/layout/AppShell';
 import { DashboardPage } from './pages/DashboardPage';
 import { EmpresasPage } from './pages/EmpresasPage';
 import { TerceirosPage } from './pages/TerceirosPage';
+import { TitulosPage } from './pages/TitulosPage';
+import { BaixasPage } from './pages/BaixasPage';
 
 export function App() {
   const [route, setRoute] = useState<AppRoute>('dashboard');
@@ -101,11 +103,23 @@ export function App() {
       )}
       {route === 'empresas' && <EmpresasPage empresaAtivaId={empresaAtiva?.id ?? null} />}
       {route === 'terceiros' && <TerceirosPage />}
-      {route !== 'dashboard' && route !== 'empresas' && route !== 'terceiros' && (
-        <div className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">
-          Tela selecionada: <strong className="text-slate-900">{route}</strong>
-        </div>
+      {route === 'duplicatas' && (
+        <TitulosPage tipo="PAGAR" empresaAtiva={empresaAtiva} />
       )}
+      {route === 'devolucoes' && (
+        <TitulosPage tipo="RECEBER" empresaAtiva={empresaAtiva} />
+      )}
+      {route === 'baixas' && <BaixasPage empresaAtiva={empresaAtiva} />}
+      {route !== 'dashboard' &&
+        route !== 'empresas' &&
+        route !== 'terceiros' &&
+        route !== 'duplicatas' &&
+        route !== 'devolucoes' &&
+        route !== 'baixas' && (
+          <div className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">
+            Tela selecionada: <strong className="text-slate-900">{route}</strong>
+          </div>
+        )}
     </AppShell>
   );
 }
