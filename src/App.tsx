@@ -10,6 +10,10 @@ import { EmpresasPage } from './pages/EmpresasPage';
 import { TerceirosPage } from './pages/TerceirosPage';
 import { TitulosPage } from './pages/TitulosPage';
 import { BaixasPage } from './pages/BaixasPage';
+import { ImportacaoExcelPage } from './pages/ImportacaoExcelPage';
+import { RelatoriosPage } from './pages/RelatoriosPage';
+import { BackupPage } from './pages/BackupPage';
+import { DiagnosticoPage } from './pages/DiagnosticoPage';
 
 export function App() {
   const [route, setRoute] = useState<AppRoute>('dashboard');
@@ -110,16 +114,12 @@ export function App() {
         <TitulosPage tipo="RECEBER" empresaAtiva={empresaAtiva} />
       )}
       {route === 'baixas' && <BaixasPage empresaAtiva={empresaAtiva} />}
-      {route !== 'dashboard' &&
-        route !== 'empresas' &&
-        route !== 'terceiros' &&
-        route !== 'duplicatas' &&
-        route !== 'devolucoes' &&
-        route !== 'baixas' && (
-          <div className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">
-            Tela selecionada: <strong className="text-slate-900">{route}</strong>
-          </div>
-        )}
+      {route === 'importar-excel' && (
+        <ImportacaoExcelPage empresas={empresas} empresaAtiva={empresaAtiva} />
+      )}
+      {route === 'relatorios' && <RelatoriosPage empresaAtiva={empresaAtiva} />}
+      {route === 'backup' && <BackupPage />}
+      {route === 'diagnostico' && <DiagnosticoPage />}
     </AppShell>
   );
 }
