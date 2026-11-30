@@ -60,7 +60,7 @@ export function MoneyInput({
 
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">
+      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#737373]">
         R$
       </span>
       <input
@@ -74,13 +74,12 @@ export function MoneyInput({
         onFocus={() => setFocused(true)}
         onChange={(e) => handleChange(e.target.value)}
         onBlur={handleBlur}
-        className={`w-full rounded-md border bg-white pl-9 pr-3 py-2 text-right text-sm tabular-nums text-slate-900 focus:outline-none focus:ring-1 disabled:bg-slate-100 ${
+        className={`w-full rounded-lg border bg-white pl-9 pr-3 py-2 text-right text-sm tabular-nums text-[#171717] transition-colors duration-150 focus:outline-none focus:ring-1 disabled:bg-[#f4f4f5] ${
           invalid
-            ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500'
-            : 'border-slate-300 focus:border-emerald-600 focus:ring-emerald-600'
+            ? 'border-[#dc2626] focus:border-[#dc2626] focus:ring-[#dc2626]'
+            : 'border-[#171717]/[0.14] focus:border-[#0f5c4d] focus:ring-[#0f5c4d]'
         } ${className}`}
       />
     </div>
   );
 }
-

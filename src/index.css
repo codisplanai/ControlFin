@@ -2,9 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  body {
+    background-color: #fafafa;
+    color: #171717;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
 @layer utilities {
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+  .ease-unslop {
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
+@layer components {
+  .surface-card {
+    @apply rounded-xl border border-[#171717]/[0.08] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)];
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#0f5c4d] px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#0c4a3e] focus:outline-none focus:ring-2 focus:ring-[#0f5c4d]/30 disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#171717]/[0.12] bg-white px-4 py-2 text-sm font-medium text-[#171717] transition-colors duration-150 hover:bg-[#f4f4f5] focus:outline-none focus:ring-2 focus:ring-[#0f5c4d]/20 disabled:opacity-50;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#dc2626] px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#b91c1c] focus:outline-none focus:ring-2 focus:ring-[#dc2626]/30 disabled:opacity-50;
+  }
+  .field-control {
+    @apply w-full rounded-lg border border-[#171717]/[0.14] bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#737373] transition-colors duration-150 focus:border-[#0f5c4d] focus:outline-none focus:ring-1 focus:ring-[#0f5c4d] disabled:bg-[#f4f4f5];
+  }
+}

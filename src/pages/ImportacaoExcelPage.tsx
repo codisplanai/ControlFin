@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Download, FileSpreadsheet, Plus, Upload } from 'lucide-react';
+import { Download, Plus, Upload } from 'lucide-react';
 import type { Empresa } from '../types/domain';
 import {
   validarGruposDevolucoes,
@@ -30,7 +30,7 @@ function runExcelWorker<T>(msg: unknown): Promise<T> {
     };
     worker.onerror = (err) => {
       worker.terminate();
-      reject(new Error(err.message || 'Falha no Web Worker do Excel.'));
+      reject(new Error(err.message || 'Falha no Web Worker do Excel'));
     };
     worker.postMessage(msg);
   });
@@ -61,7 +61,6 @@ export function ImportacaoExcelPage({
   const [modalErro, setModalErro] = useState<string | null>(null);
   const [resumoImportacao, setResumoImportacao] = useState<string | null>(null);
 
-  // Modal inline para cadastrar fornecedor ausente sem perder prévia
   const [cadastroModal, setCadastroModal] = useState<PreviewGrupoDevolucao | null>(null);
   const [cadCodigo, setCadCodigo] = useState('');
   const [cadRazao, setCadRazao] = useState('');
@@ -81,7 +80,7 @@ export function ImportacaoExcelPage({
       validarGruposDevolucoes(rawRows, nextId)
         .then(setPreview)
         .catch((err) =>
-          setErro(err instanceof Error ? err.message : 'Erro ao revalidar planilha.'),
+          setErro(err instanceof Error ? err.message : 'Erro ao revalidar planilha'),
         );
     }
   }, [empresaAtiva?.id]);
@@ -95,14 +94,14 @@ export function ImportacaoExcelPage({
       });
       downloadArrayBuffer(buffer, 'modelo-devolucoes.xlsx');
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao gerar modelo.');
+      setErro(err instanceof Error ? err.message : 'Erro ao gerar modelo');
     }
   };
 
   const handleFileSelect = async (file: File | undefined) => {
     if (!file) return;
     if (!targetEmpresaId) {
-      setErro('Selecione a empresa antes de importar a planilha.');
+      setErro('Selecione a empresa antes de importar a planilha');
       return;
     }
     setLoadingParse(true);
@@ -122,7 +121,7 @@ export function ImportacaoExcelPage({
       setRawRows(res.raw);
       setPreview(res.preview);
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao ler planilha Excel.');
+      setErro(err instanceof Error ? err.message : 'Erro ao ler planilha Excel');
       setRawRows([]);
       setPreview([]);
     } finally {
@@ -151,13 +150,12 @@ export function ImportacaoExcelPage({
         origem: 'EXCEL',
       });
       setCadastroModal(null);
-      // Revalida a prévia mantendo todas as linhas da planilha carregada
       if (rawRows.length > 0 && targetEmpresaId) {
         const updated = await validarGruposDevolucoes(rawRows, targetEmpresaId);
         setPreview(updated);
       }
     } catch (err) {
-      setModalErro(err instanceof Error ? err.message : 'Erro ao cadastrar fornecedor.');
+      setModalErro(err instanceof Error ? err.message : 'Erro ao cadastrar fornecedor');
     } finally {
       setIsSubmitting(false);
     }
@@ -202,7 +200,7 @@ export function ImportacaoExcelPage({
       ).length + falhas;
 
     setResumoImportacao(
-      `Importação concluída: ${importados} nota(s) de devolução importada(s), ${duplicados} duplicada(s) ignorada(s) e ${erros} com pendência/erro.`,
+      `Importação concluída: ${importados} devolução(ões) importada(s), ${duplicados} duplicada(s) ignorada(s) e ${erros} com pendência/erro`,
     );
     const revalidado = await validarGruposDevolucoes(rawRows, targetEmpresaId);
     setPreview(revalidado);
@@ -213,42 +211,42 @@ export function ImportacaoExcelPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
-            Importação Local de Devoluções (.xlsx)
+          <h1 className="text-[28px] font-medium leading-[1.15] text-[#171717]">
+            Importação local de devoluções
           </h1>
-          <p className="text-sm text-slate-600">
-            Processamento 100% local via SheetJS em Web Worker. Nenhum lançamento anterior é apagado.
+          <p className="mt-1 text-sm text-[#525252]">
+            Leitura local em Web Worker sem alterar lançamentos existentes
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleBaixarModelo}
-          className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          className="btn-secondary text-xs"
         >
-          <Download className="h-4 w-4" />
+          <Download strokeWidth={1.5} className="h-4 w-4 text-[#525252]" />
           Baixar planilha modelo (.xlsx)
         </button>
       </div>
 
       {erro && (
-        <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-4 py-3 text-sm text-[#dc2626]">
           {erro}
         </div>
       )}
       {resumoImportacao && (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-lg border border-[#16a34a]/20 bg-[#f0fdf4] px-4 py-3 text-sm text-[#15803d]">
           {resumoImportacao}
         </div>
       )}
 
-      <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+      <div className="surface-card space-y-4 p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              1. Empresa destino *
+            <label className="mb-1 block text-xs font-medium text-[#525252]">
+              Empresa destino *
             </label>
             <select
               value={targetEmpresaId}
@@ -264,14 +262,14 @@ export function ImportacaoExcelPage({
                     .then(setPreview)
                     .catch((err) =>
                       setErro(
-                        err instanceof Error ? err.message : 'Erro ao validar planilha.',
+                        err instanceof Error ? err.message : 'Erro ao validar planilha',
                       ),
                     );
                 }
               }}
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="field-control"
             >
-              <option value="">Selecione a empresa...</option>
+              <option value="">Selecione a empresa</option>
               {empresas.map((emp) => (
                 <option key={emp.id} value={emp.id}>
                   {emp.codigo} — {emp.razaoSocial}
@@ -281,9 +279,9 @@ export function ImportacaoExcelPage({
           </div>
 
           <div className="flex items-end">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">
-              <Upload className="h-4 w-4" />
-              {loadingParse ? 'Analisando planilha...' : '2. Selecionar planilha (.xls / .xlsx)'}
+            <label className="btn-primary cursor-pointer">
+              <Upload strokeWidth={1.5} className="h-4 w-4" />
+              {loadingParse ? 'Analisando planilha...' : 'Selecionar planilha (.xls / .xlsx)'}
               <input
                 type="file"
                 accept=".xlsx,.xls,.XLS,.XLSX"
@@ -298,59 +296,61 @@ export function ImportacaoExcelPage({
           </div>
         </div>
 
-        <p className="text-xs text-slate-500">
-          Aceita planilhas exportadas do sistema (extrai apenas{' '}
-          <code className="rounded bg-slate-100 px-1">Número Nota</code>,{' '}
-          <code className="rounded bg-slate-100 px-1">Dt.Escritur.</code>,{' '}
-          <code className="rounded bg-slate-100 px-1">Valor Contábil</code> e{' '}
-          <code className="rounded bg-slate-100 px-1">Terceiro</code>, ignorando as demais colunas) ou a planilha modelo de 8 colunas.
+        <p className="text-xs text-[#737373]">
+          Aceita planilhas exportadas do sistema (colhe{' '}
+          <code className="rounded bg-[#f4f4f5] px-1.5 py-0.5 text-[#171717]">Número Nota</code>,{' '}
+          <code className="rounded bg-[#f4f4f5] px-1.5 py-0.5 text-[#171717]">Dt.Escritur.</code>,{' '}
+          <code className="rounded bg-[#f4f4f5] px-1.5 py-0.5 text-[#171717]">Valor Contábil</code> e{' '}
+          <code className="rounded bg-[#f4f4f5] px-1.5 py-0.5 text-[#171717]">Terceiro</code>) ou a planilha modelo de 8 colunas.
         </p>
       </div>
 
       {preview.length > 0 && (
-        <div className="rounded-lg border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <FileSpreadsheet className="h-4 w-4 text-emerald-700" />
-              Prévia da Importação ({preview.length} nota(s) agrupada(s))
+        <div className="surface-card overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#171717]/[0.08] p-4">
+            <div className="text-sm font-medium text-[#171717]">
+              Prévia da importação ({preview.length} nota(s))
             </div>
             <button
               type="button"
               disabled={isSubmitting || qtdOk === 0}
               onClick={handleConfirmarImportacao}
-              className="rounded-md bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="btn-primary text-xs"
             >
               {isSubmitting
                 ? 'Importando...'
-                : `Confirmar Importação (${qtdOk} válida(s))`}
+                : `Confirmar importação (${qtdOk} válida(s))`}
             </button>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600">
+              <thead className="bg-[#fafafa] text-[#525252]">
                 <tr>
-                  <th className="px-3 py-2.5 font-medium">Status</th>
-                  <th className="px-3 py-2.5 font-medium">Fornecedor</th>
-                  <th className="px-3 py-2.5 font-medium">NF / Emissão</th>
-                  <th className="px-3 py-2.5 font-medium">Parcelas</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Valor NF</th>
-                  <th className="px-3 py-2.5 font-medium">Diagnóstico</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">Fornecedor</th>
+                  <th className="px-4 py-3 font-medium">NF / Escrituração</th>
+                  <th className="px-4 py-3 font-medium">Parcelas</th>
+                  <th className="px-4 py-3 text-right font-medium">Valor NF</th>
+                  <th className="px-4 py-3 font-medium">Diagnóstico</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#171717]/[0.06]">
                 {preview.map((g) => (
-                  <tr key={g.chaveGrupo} className="hover:bg-slate-50">
-                    <td className="px-3 py-2.5">
+                  <tr
+                    key={g.chaveGrupo}
+                    className="transition-colors duration-150 hover:bg-[#fafafa]"
+                  >
+                    <td className="px-4 py-3">
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-xs font-medium ${
                           g.status === 'OK'
-                            ? 'bg-emerald-50 text-emerald-700'
+                            ? 'border-[#16a34a]/20 bg-[#f0fdf4] text-[#15803d]'
                             : g.status === 'DUPLICADA'
-                              ? 'bg-amber-50 text-amber-800'
+                              ? 'border-[#b45309]/20 bg-[#fffbeb] text-[#b45309]'
                               : g.status === 'FORNECEDOR_NAO_CADASTRADO'
-                                ? 'bg-sky-50 text-sky-800'
-                                : 'bg-rose-50 text-rose-700'
+                                ? 'border-[#0f5c4d]/20 bg-[#eef5f3] text-[#0f5c4d]'
+                                : 'border-[#dc2626]/20 bg-[#fef2f2] text-[#dc2626]'
                         }`}
                       >
                         {g.status === 'OK'
@@ -362,42 +362,44 @@ export function ImportacaoExcelPage({
                               : 'Erro'}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-4 py-3">
                       {g.terceiroCodigo ? (
                         <div>
-                          <div className="font-medium text-slate-900">
+                          <div className="font-medium text-[#171717]">
                             {g.terceiroCodigo} — {g.terceiroNome}
                           </div>
-                          <div className="font-mono text-[11px] text-slate-500">
+                          <div className="font-mono text-xs text-[#737373]">
                             {g.terceiroDoc}
                           </div>
                         </div>
                       ) : (
-                        <div className="text-slate-700">
-                          Cód: {g.codigoInformado || '—'} | Doc: {g.cnpjInformado || '—'}
+                        <div className="text-[#525252]">
+                          Cód: {g.codigoInformado || '—'} · Doc: {g.cnpjInformado || '—'}
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-2.5">
-                      <div className="font-mono font-semibold">NF {g.numeroNf}</div>
-                      <div className="text-[11px] text-slate-500">
+                    <td className="px-4 py-3">
+                      <div className="font-mono font-medium text-[#171717]">
+                        NF {g.numeroNf}
+                      </div>
+                      <div className="font-mono text-xs tabular-nums text-[#737373]">
                         {g.dataEmissao ? formatDateBR(g.dataEmissao) : 'Data inválida'}
                       </div>
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-4 py-3">
                       {g.parcelas.map((p) => (
-                        <div key={p.linhaPlanilha} className="font-mono text-[11px]">
-                          {p.numeroFatura} | {p.vencimento ? formatDateBR(p.vencimento) : '—'} |{' '}
+                        <div key={p.linhaPlanilha} className="font-mono text-xs tabular-nums text-[#525252]">
+                          {p.numeroFatura} · {p.vencimento ? formatDateBR(p.vencimento) : '—'} ·{' '}
                           {formatCentsToBRL(p.valorCentavos)}
                         </div>
                       ))}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
+                    <td className="px-4 py-3 text-right font-medium tabular-nums text-[#171717]">
                       {formatCentsToBRL(g.valorTotalCentavos)}
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-4 py-3">
                       {g.mensagens.length > 0 && (
-                        <ul className="list-disc pl-4 text-slate-600">
+                        <ul className="list-disc pl-4 text-[#525252]">
                           {g.mensagens.map((m, i) => (
                             <li key={i}>{m}</li>
                           ))}
@@ -407,9 +409,9 @@ export function ImportacaoExcelPage({
                         <button
                           type="button"
                           onClick={() => abrirCadastroFornecedor(g)}
-                          className="mt-1 inline-flex items-center gap-1 rounded bg-sky-600 px-2 py-1 text-[11px] font-medium text-white hover:bg-sky-700"
+                          className="btn-secondary mt-2 px-3 py-1 text-xs"
                         >
-                          <Plus className="h-3 w-3" />
+                          <Plus strokeWidth={1.5} className="h-4 w-4 text-[#0f5c4d]" />
                           Cadastrar fornecedor
                         </button>
                       )}
@@ -423,30 +425,32 @@ export function ImportacaoExcelPage({
       )}
 
       {cadastroModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/40 p-4">
           <form
             onSubmit={handleSalvarFornecedorInline}
-            className="w-full max-w-md rounded-lg bg-white p-5 shadow-xl space-y-3"
+            className="w-full max-w-md space-y-4 rounded-xl border border-[#171717]/[0.1] bg-white p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
           >
-            <h3 className="text-base font-semibold text-slate-900">
-              Cadastrar Fornecedor Ausente
+            <h3 className="text-base font-medium text-[#171717]">
+              Cadastrar fornecedor ausente
             </h3>
             {modalErro && (
-              <div className="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+              <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-3 py-2 text-xs text-[#dc2626]">
                 {modalErro}
               </div>
             )}
             <div>
-              <label className="block text-xs font-medium text-slate-700">Código</label>
+              <label className="mb-1 block text-xs font-medium text-[#525252]">
+                Código
+              </label>
               <input
                 type="text"
                 value={cadCodigo}
                 onChange={(e) => setCadCodigo(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                className="field-control font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium text-[#525252]">
                 Razão social / Nome *
               </label>
               <input
@@ -454,33 +458,35 @@ export function ImportacaoExcelPage({
                 required
                 value={cadRazao}
                 onChange={(e) => setCadRazao(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                className="field-control"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700">CNPJ / CPF *</label>
+              <label className="mb-1 block text-xs font-medium text-[#525252]">
+                CNPJ / CPF *
+              </label>
               <input
                 type="text"
                 required
                 value={cadDoc}
                 onChange={(e) => setCadDoc(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                className="field-control font-mono"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setCadastroModal(null)}
-                className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700"
+                className="btn-secondary"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="btn-primary"
               >
-                {isSubmitting ? 'Salvando...' : 'Salvar e Revalidar'}
+                {isSubmitting ? 'Salvando...' : 'Salvar e revalidar'}
               </button>
             </div>
           </form>
@@ -489,4 +495,3 @@ export function ImportacaoExcelPage({
     </div>
   );
 }
-

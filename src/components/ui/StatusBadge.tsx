@@ -15,33 +15,39 @@ export function StatusBadge({ tipo, status, vencimento }: StatusBadgeProps) {
     (status === 'ABERTA' || status === 'PARCIAL');
 
   let label = '';
-  let classes = 'bg-slate-100 text-slate-700 border-slate-200';
+  let dotColor = 'bg-[#737373]';
+  let textColor = 'text-[#525252] border-[#171717]/[0.1] bg-[#f4f4f5]';
 
   if (status === 'CANCELADA') {
     label = 'Cancelada';
-    classes = 'bg-slate-100 text-slate-500 border-slate-200 line-through';
+    dotColor = 'bg-[#737373]';
+    textColor = 'text-[#737373] border-[#171717]/[0.08] bg-[#f4f4f5] line-through';
   } else if (status === 'QUITADA') {
     label = tipo === 'PAGAR' ? 'Quitada' : 'Recebida / Quitada';
-    classes = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    dotColor = 'bg-[#16a34a]';
+    textColor = 'text-[#15803d] border-[#16a34a]/20 bg-[#f0fdf4]';
   } else if (status === 'PARCIAL') {
     label = tipo === 'PAGAR' ? 'Parcialmente paga' : 'Parcialmente recebida';
-    classes = isVencida
-      ? 'bg-rose-50 text-rose-700 border-rose-200'
-      : 'bg-amber-50 text-amber-800 border-amber-200';
+    dotColor = isVencida ? 'bg-[#dc2626]' : 'bg-[#b45309]';
+    textColor = isVencida
+      ? 'text-[#dc2626] border-[#dc2626]/20 bg-[#fef2f2]'
+      : 'text-[#b45309] border-[#b45309]/20 bg-[#fffbeb]';
   } else if (isVencida) {
     label = 'Vencida';
-    classes = 'bg-rose-50 text-rose-700 border-rose-200';
+    dotColor = 'bg-[#dc2626]';
+    textColor = 'text-[#dc2626] border-[#dc2626]/20 bg-[#fef2f2]';
   } else {
     label = 'Aberta';
-    classes = 'bg-sky-50 text-sky-700 border-sky-200';
+    dotColor = 'bg-[#0f5c4d]';
+    textColor = 'text-[#0f5c4d] border-[#0f5c4d]/20 bg-[#eef5f3]';
   }
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${classes}`}
+      className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-xs font-medium ${textColor}`}
     >
+      <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
       {label}
     </span>
   );
 }
-

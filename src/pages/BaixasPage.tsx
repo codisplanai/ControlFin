@@ -46,7 +46,16 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
 
   useEffect(() => {
     setPagina(1);
-  }, [empresaAtiva?.id, tipo, statusFiltro, termo]);
+    setBaixaTarget(null);
+    setHistoricoTarget(null);
+    setEstornoAlvo(null);
+    setErro(null);
+    setSucesso(null);
+  }, [empresaAtiva?.id]);
+
+  useEffect(() => {
+    setPagina(1);
+  }, [tipo, statusFiltro, termo]);
 
   const listagem = useLiveQuery(
     () => {
@@ -90,11 +99,11 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
         observacao,
       });
       setSucesso(
-        `Operação registrada para NF ${baixaTarget.titulo.numeroNf} (${baixaTarget.parcela.numeroFatura}). Saldo restante: ${formatCentsToBRL(atualizada.saldoCentavos)}.`,
+        `Operação registrada na NF ${baixaTarget.titulo.numeroNf} (${baixaTarget.parcela.numeroFatura}) — saldo: ${formatCentsToBRL(atualizada.saldoCentavos)}`,
       );
       setBaixaTarget(null);
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao registrar baixa.');
+      setErro(err instanceof Error ? err.message : 'Erro ao registrar baixa');
     } finally {
       setIsSubmitting(false);
     }
@@ -127,10 +136,10 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
       setEstornoAlvo(null);
       setEstornoMotivo('');
       setSucesso(
-        `Estorno realizado. Novo saldo da fatura ${atualizada.numeroFatura}: ${formatCentsToBRL(atualizada.saldoCentavos)}.`,
+        `Estorno realizado — novo saldo da fatura ${atualizada.numeroFatura}: ${formatCentsToBRL(atualizada.saldoCentavos)}`,
       );
     } catch (err) {
-      setModalErro(err instanceof Error ? err.message : 'Erro ao estornar.');
+      setModalErro(err instanceof Error ? err.message : 'Erro ao estornar');
     } finally {
       setIsSubmitting(false);
     }
@@ -138,74 +147,81 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
 
   if (!empresaAtiva) {
     return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
-        Selecione ou cadastre uma empresa no topo para registrar pagamentos ou recebimentos.
+      <div className="surface-card p-6 text-sm text-[#525252]">
+        Selecione ou cadastre uma empresa no topo para registrar pagamentos ou recebimentos
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
-            Pagamentos e Recebimentos (Baixas e Estornos)
+          <h1 className="text-[28px] font-medium leading-[1.15] text-[#171717]">
+            Pagamentos e recebimentos
           </h1>
-          <p className="text-sm text-slate-600">
-            Empresa: <strong>{empresaAtiva.codigo} — {empresaAtiva.razaoSocial}</strong>
+          <p className="mt-1 text-sm text-[#525252]">
+            {empresaAtiva.codigo} — {empresaAtiva.razaoSocial}
           </p>
         </div>
 
-        <div className="flex rounded-md border border-slate-200 bg-white p-1 text-xs font-medium">
+        <div className="flex rounded-lg border border-[#171717]/[0.1] bg-white p-1 text-xs font-medium">
           <button
             type="button"
             onClick={() => setTipo('PAGAR')}
-            className={`rounded px-3 py-1.5 ${
-              tipo === 'PAGAR' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+            className={`rounded-[6px] px-3 py-1.5 transition-colors duration-150 ${
+              tipo === 'PAGAR'
+                ? 'bg-[#0f5c4d] text-white'
+                : 'text-[#525252] hover:bg-[#f4f4f5]'
             }`}
           >
-            Baixa de Duplicatas Pagas
+            Duplicatas pagas
           </button>
           <button
             type="button"
             onClick={() => setTipo('RECEBER')}
-            className={`rounded px-3 py-1.5 ${
-              tipo === 'RECEBER' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+            className={`rounded-[6px] px-3 py-1.5 transition-colors duration-150 ${
+              tipo === 'RECEBER'
+                ? 'bg-[#0f5c4d] text-white'
+                : 'text-[#525252] hover:bg-[#f4f4f5]'
             }`}
           >
-            Baixa de Devoluções Recebidas
+            Devoluções recebidas
           </button>
         </div>
       </div>
 
       {erro && (
-        <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-4 py-3 text-sm text-[#dc2626]">
           {erro}
         </div>
       )}
       {sucesso && (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-lg border border-[#16a34a]/20 bg-[#f0fdf4] px-4 py-3 text-sm text-[#15803d]">
           {sucesso}
         </div>
       )}
 
-      <div className="rounded-lg border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4">
-          <div className="relative flex-1 min-w-[240px]">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <div className="surface-card overflow-hidden">
+        <div className="flex flex-wrap items-center gap-3 border-b border-[#171717]/[0.08] p-4">
+          <div className="relative min-w-[240px] flex-1">
+            <Search
+              strokeWidth={1.5}
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]"
+            />
             <input
               type="text"
-              placeholder="Buscar fornecedor, código, NF ou fatura..."
+              placeholder="Fornecedor, código, NF ou fatura"
               value={termo}
               onChange={(e) => setTermo(e.target.value)}
-              className="w-full rounded-md border border-slate-300 pl-9 pr-3 py-1.5 text-sm"
+              className="field-control pl-9"
             />
           </div>
 
           <select
             value={statusFiltro}
             onChange={(e) => setStatusFiltro(e.target.value as typeof statusFiltro)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
+            className="field-control w-auto"
           >
             <option value="PENDENTES">Com saldo pendente</option>
             <option value="VENCIDAS">Vencidas</option>
@@ -216,78 +232,83 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
         </div>
 
         {listagem.itens.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500">
-            Nenhuma parcela encontrada para os filtros selecionados.
+          <div className="p-8 text-center text-sm text-[#737373]">
+            Nenhuma parcela encontrada para os filtros selecionados
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600">
+              <thead className="bg-[#fafafa] text-[#525252]">
                 <tr>
-                  <th className="px-3 py-2.5 font-medium">Fornecedor</th>
-                  <th className="px-3 py-2.5 font-medium">NF / Fatura</th>
-                  <th className="px-3 py-2.5 font-medium">Vencimento</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Original</th>
-                  <th className="px-3 py-2.5 text-right font-medium">
+                  <th className="px-4 py-3 font-medium">Fornecedor</th>
+                  <th className="px-4 py-3 font-medium">NF / Fatura</th>
+                  <th className="px-4 py-3 font-medium">Vencimento</th>
+                  <th className="px-4 py-3 text-right font-medium">Original</th>
+                  <th className="px-4 py-3 text-right font-medium">
                     {tipo === 'PAGAR' ? 'Pago' : 'Recebido'}
                   </th>
-                  <th className="px-3 py-2.5 text-right font-medium">Saldo</th>
-                  <th className="px-3 py-2.5 font-medium">Situação</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Ações</th>
+                  <th className="px-4 py-3 text-right font-medium">Saldo</th>
+                  <th className="px-4 py-3 font-medium">Situação</th>
+                  <th className="px-4 py-3 text-right font-medium">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#171717]/[0.06]">
                 {listagem.itens.map((row) => {
                   const { parcela, titulo } = row;
                   return (
-                    <tr key={parcela.id} className="hover:bg-slate-50">
-                      <td className="px-3 py-2.5">
-                        <div className="font-medium text-slate-900">
+                    <tr
+                      key={parcela.id}
+                      className="transition-colors duration-150 hover:bg-[#fafafa]"
+                    >
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-[#171717]">
                           {titulo.terceiroCodigo} — {titulo.terceiroNomeSnapshot}
                         </div>
-                        <div className="font-mono text-[11px] text-slate-500">
+                        <div className="font-mono text-xs text-[#737373]">
                           {titulo.terceiroDocSnapshot}
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 font-mono">
+                      <td className="px-4 py-3 font-mono text-[#171717]">
                         NF {titulo.numeroNf} ({parcela.numeroFatura})
                       </td>
-                      <td className="px-3 py-2.5">{formatDateBR(parcela.vencimento)}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">
+                      <td className="px-4 py-3 font-mono tabular-nums text-[#525252]">
+                        {formatDateBR(parcela.vencimento)}
+                      </td>
+                      <td className="px-4 py-3 text-right tabular-nums text-[#525252]">
                         {formatCentsToBRL(parcela.valorCentavos)}
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-emerald-700">
+                      <td className="px-4 py-3 text-right tabular-nums text-[#0f5c4d]">
                         {formatCentsToBRL(parcela.valorBaixadoCentavos)}
                       </td>
-                      <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">
+                      <td className="px-4 py-3 text-right font-medium tabular-nums text-[#171717]">
                         {formatCentsToBRL(parcela.saldoCentavos)}
                       </td>
-                      <td className="px-3 py-2.5">
+                      <td className="px-4 py-3">
                         <StatusBadge
                           tipo={tipo}
                           status={parcela.status}
                           vencimento={parcela.vencimento}
                         />
                       </td>
-                      <td className="px-3 py-2.5 text-right">
-                        <div className="inline-flex items-center gap-1.5">
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex items-center gap-2">
                           {(parcela.status === 'ABERTA' || parcela.status === 'PARCIAL') && (
                             <button
                               type="button"
                               onClick={() => abrirModalBaixa(row)}
-                              className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f5c4d] px-3 py-1.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#0c4a3e]"
                             >
-                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              <CheckCircle2 strokeWidth={1.5} className="h-4 w-4" />
                               {tipo === 'PAGAR' ? 'Pagar' : 'Receber'}
                             </button>
                           )}
                           <button
                             type="button"
                             onClick={() => abrirHistorico(row)}
-                            className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#171717]/[0.12] bg-white px-3 py-1.5 text-xs font-medium text-[#525252] transition-colors duration-150 hover:bg-[#f4f4f5] hover:text-[#171717]"
                           >
-                            <History className="h-3.5 w-3.5" />
-                            Histórico / Estornar
+                            <History strokeWidth={1.5} className="h-4 w-4" />
+                            Histórico
                           </button>
                         </div>
                       </td>
@@ -309,74 +330,76 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
 
       {/* Modal Registrar Baixa */}
       {baixaTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/40 p-4">
           <form
             onSubmit={handleConfirmarBaixa}
-            className="w-full max-w-md rounded-lg bg-white p-5 shadow-xl space-y-4"
+            className="w-full max-w-md space-y-4 rounded-xl border border-[#171717]/[0.1] bg-white p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-slate-900">
-                {tipo === 'PAGAR' ? 'Registrar Pagamento' : 'Registrar Recebimento'}
+              <h3 className="text-base font-medium text-[#171717]">
+                {tipo === 'PAGAR' ? 'Registrar pagamento' : 'Registrar recebimento'}
               </h3>
               <button
                 type="button"
                 onClick={() => setBaixaTarget(null)}
-                className="rounded p-1 text-slate-400 hover:text-slate-700"
+                className="rounded-lg p-1 text-[#737373] hover:text-[#171717]"
               >
-                <X className="h-4 w-4" />
+                <X strokeWidth={1.5} className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="rounded bg-slate-50 p-3 text-xs space-y-1">
-              <div>
-                <strong>{baixaTarget.titulo.terceiroNomeSnapshot}</strong>
+            <div className="space-y-1 rounded-lg border border-[#171717]/[0.08] bg-[#fafafa] p-3 text-xs">
+              <div className="font-medium text-[#171717]">
+                {baixaTarget.titulo.terceiroNomeSnapshot}
               </div>
-              <div>
-                NF {baixaTarget.titulo.numeroNf} | Fatura {baixaTarget.parcela.numeroFatura}
+              <div className="font-mono text-[#525252]">
+                NF {baixaTarget.titulo.numeroNf} · Fatura {baixaTarget.parcela.numeroFatura}
               </div>
-              <div className="flex justify-between pt-1">
-                <span>Valor original: {formatCentsToBRL(baixaTarget.parcela.valorCentavos)}</span>
-                <span className="font-semibold text-slate-900">
-                  Saldo em aberto: {formatCentsToBRL(baixaTarget.parcela.saldoCentavos)}
+              <div className="flex justify-between pt-1 tabular-nums">
+                <span className="text-[#525252]">
+                  Original: {formatCentsToBRL(baixaTarget.parcela.valorCentavos)}
+                </span>
+                <span className="font-medium text-[#171717]">
+                  Saldo: {formatCentsToBRL(baixaTarget.parcela.saldoCentavos)}
                 </span>
               </div>
             </div>
 
             {erro && (
-              <div className="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+              <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-3 py-2 text-xs text-[#dc2626]">
                 {erro}
               </div>
             )}
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-[#525252]">
                   {tipo === 'PAGAR' ? 'Data do pagamento *' : 'Data do recebimento *'}
                 </label>
                 <DateInput valueISO={dataOperacao} onChangeISO={setDataOperacao} required />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-[#525252]">
                   Valor (total ou parcial) *
                 </label>
                 <MoneyInput valueCents={valorBaixaCents} onChangeCents={setValorBaixaCents} />
               </div>
             </div>
 
-            <label className="flex items-start gap-2 text-xs text-slate-700">
+            <label className="flex items-start gap-2 text-xs text-[#525252]">
               <input
                 type="checkbox"
                 checked={usarAjuste}
                 onChange={(e) => setUsarAjuste(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300"
+                className="mt-0.5 rounded border-[#171717]/20 accent-[#0f5c4d]"
               />
               <span>
-                Operação de ajuste controlada (permite valor acima do saldo mediante justificativa obrigatória)
+                Operação de ajuste controlada (permite valor acima do saldo mediante justificativa)
               </span>
             </label>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium text-[#525252]">
                 Observação {usarAjuste ? '*' : '(opcional)'}
               </label>
               <input
@@ -384,8 +407,8 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
                 required={usarAjuste}
                 value={observacao}
                 onChange={(e) => setObservacao(e.target.value)}
-                placeholder="Ex: Pagamento via TED / juros / acordo"
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                placeholder="Ex: Pagamento via TED ou acordo"
+                className="field-control"
               />
             </div>
 
@@ -393,16 +416,16 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
               <button
                 type="button"
                 onClick={() => setBaixaTarget(null)}
-                className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                className="btn-secondary"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting || valorBaixaCents <= 0}
-                className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="btn-primary"
               >
-                {isSubmitting ? 'Gravando...' : 'Confirmar Baixa'}
+                {isSubmitting ? 'Gravando...' : 'Confirmar baixa'}
               </button>
             </div>
           </form>
@@ -411,49 +434,55 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
 
       {/* Modal Histórico & Estorno */}
       {historicoTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-2xl rounded-lg bg-white p-5 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/40 p-4">
+          <div className="w-full max-w-2xl space-y-4 rounded-xl border border-[#171717]/[0.1] bg-white p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-medium text-[#171717]">
                   Histórico — NF {historicoTarget.titulo.numeroNf} ({historicoTarget.parcela.numeroFatura})
                 </h3>
-                <p className="text-xs text-slate-600">
-                  Original: {formatCentsToBRL(historicoTarget.parcela.valorCentavos)} | Baixado:{' '}
-                  {formatCentsToBRL(historicoTarget.parcela.valorBaixadoCentavos)} | Saldo:{' '}
-                  <strong>{formatCentsToBRL(historicoTarget.parcela.saldoCentavos)}</strong>
+                <p className="mt-1 font-mono text-xs tabular-nums text-[#525252]">
+                  Original: {formatCentsToBRL(historicoTarget.parcela.valorCentavos)} · Baixado:{' '}
+                  {formatCentsToBRL(historicoTarget.parcela.valorBaixadoCentavos)} · Saldo:{' '}
+                  <span className="font-medium text-[#171717]">
+                    {formatCentsToBRL(historicoTarget.parcela.saldoCentavos)}
+                  </span>
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setHistoricoTarget(null)}
-                className="rounded p-1 text-slate-400 hover:text-slate-700"
+                className="rounded-lg p-1 text-[#737373] hover:text-[#171717]"
               >
-                <X className="h-4 w-4" />
+                <X strokeWidth={1.5} className="h-4 w-4" />
               </button>
             </div>
 
             {historicoLista.length === 0 ? (
-              <p className="text-sm text-slate-500">Nenhuma baixa registrada para esta parcela.</p>
+              <p className="text-sm text-[#737373]">
+                Nenhuma baixa registrada para esta parcela
+              </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-600">
+                  <thead className="bg-[#fafafa] text-[#525252]">
                     <tr>
-                      <th className="px-3 py-2">Data</th>
-                      <th className="px-3 py-2">Tipo</th>
-                      <th className="px-3 py-2 text-right">Valor</th>
-                      <th className="px-3 py-2">Observação</th>
-                      <th className="px-3 py-2 text-right">Ação</th>
+                      <th className="px-3 py-2 font-medium">Data</th>
+                      <th className="px-3 py-2 font-medium">Tipo</th>
+                      <th className="px-3 py-2 text-right font-medium">Valor</th>
+                      <th className="px-3 py-2 font-medium">Observação</th>
+                      <th className="px-3 py-2 text-right font-medium">Ação</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#171717]/[0.06]">
                     {historicoLista.map((b) => (
                       <tr
                         key={b.id}
-                        className={b.estornada === 1 ? 'bg-slate-50 text-slate-400' : ''}
+                        className={b.estornada === 1 ? 'bg-[#fafafa] text-[#737373]' : ''}
                       >
-                        <td className="px-3 py-2">{formatDateBR(b.dataOperacao)}</td>
+                        <td className="px-3 py-2 font-mono tabular-nums">
+                          {formatDateBR(b.dataOperacao)}
+                        </td>
                         <td className="px-3 py-2 font-medium">
                           {b.tipoOperacao}
                           {b.estornada === 1 ? ' (Estornada)' : ''}
@@ -470,10 +499,11 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
                                 setEstornoAlvo(b);
                                 setEstornoMotivo('');
                                 setEstornoData(todayISO());
+                                setModalErro(null);
                               }}
-                              className="inline-flex items-center gap-1 rounded border border-rose-200 px-2 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#dc2626]/25 px-2.5 py-1 text-xs font-medium text-[#dc2626] transition-colors duration-150 hover:bg-[#fef2f2]"
                             >
-                              <RotateCcw className="h-3 w-3" />
+                              <RotateCcw strokeWidth={1.5} className="h-4 w-4" />
                               Estornar
                             </button>
                           )}
@@ -486,33 +516,33 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
             )}
 
             {estornoAlvo && (
-              <div className="rounded-md border border-rose-200 bg-rose-50 p-3 space-y-3">
-                <div className="text-xs font-semibold text-rose-900">
-                  Confirmar estorno de {formatCentsToBRL(estornoAlvo.valorCentavos)} (baixa de{' '}
+              <div className="space-y-3 rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] p-4">
+                <div className="text-xs font-medium text-[#dc2626]">
+                  Estornar {formatCentsToBRL(estornoAlvo.valorCentavos)} (baixa de{' '}
                   {formatDateBR(estornoAlvo.dataOperacao)})
                 </div>
                 {modalErro && (
-                  <div className="rounded border border-rose-300 bg-white px-2.5 py-1.5 text-xs text-rose-800">
+                  <div className="rounded-lg border border-[#dc2626]/30 bg-white px-3 py-2 text-xs text-[#dc2626]">
                     {modalErro}
                   </div>
                 )}
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="block text-[11px] font-medium text-rose-900">
+                    <label className="mb-1 block text-xs font-medium text-[#171717]">
                       Data do estorno
                     </label>
                     <DateInput valueISO={estornoData} onChangeISO={setEstornoData} />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-medium text-rose-900">
+                    <label className="mb-1 block text-xs font-medium text-[#171717]">
                       Motivo do estorno *
                     </label>
                     <input
                       type="text"
                       value={estornoMotivo}
                       onChange={(e) => setEstornoMotivo(e.target.value)}
-                      placeholder="Ex: Lançado em duplicidade / valor incorreto"
-                      className="w-full rounded-md border border-rose-300 bg-white px-3 py-2 text-sm"
+                      placeholder="Ex: Lançado em duplicidade"
+                      className="field-control"
                     />
                   </div>
                 </div>
@@ -520,7 +550,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
                   <button
                     type="button"
                     onClick={() => setEstornoAlvo(null)}
-                    className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700"
+                    className="btn-secondary text-xs"
                   >
                     Cancelar
                   </button>
@@ -528,9 +558,9 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
                     type="button"
                     disabled={isSubmitting || !estornoMotivo.trim() || !estornoData}
                     onClick={handleConfirmarEstorno}
-                    className="rounded bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+                    className="btn-danger text-xs"
                   >
-                    {isSubmitting ? 'Estornando...' : 'Confirmar Estorno'}
+                    {isSubmitting ? 'Estornando...' : 'Confirmar estorno'}
                   </button>
                 </div>
               </div>
@@ -541,4 +571,3 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
     </div>
   );
 }
-

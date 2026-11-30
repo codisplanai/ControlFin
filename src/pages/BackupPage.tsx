@@ -33,7 +33,7 @@ function runBackupWorker<T>(
     };
     worker.onerror = (err) => {
       worker.terminate();
-      reject(new Error(err.message || 'Falha no Web Worker de backup.'));
+      reject(new Error(err.message || 'Falha no Web Worker de backup'));
     };
     worker.postMessage(msg);
   });
@@ -74,10 +74,10 @@ export function BackupPage() {
       a.click();
       URL.revokeObjectURL(url);
       setMensagem(
-        `Backup ${modo} exportado (${res.filename}). Checksum SHA-256: ${res.checksumSha256.slice(0, 16)}... | Empresas: ${res.resumo.empresas}, Terceiros: ${res.resumo.terceiros}, Títulos: ${res.resumo.titulos}, Baixas: ${res.resumo.baixas}.`,
+        `Backup ${modo} exportado (${res.filename}). Checksum SHA-256: ${res.checksumSha256.slice(0, 16)} — Empresas: ${res.resumo.empresas}, Terceiros: ${res.resumo.terceiros}, Títulos: ${res.resumo.titulos}, Baixas: ${res.resumo.baixas}`,
       );
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao gerar backup.');
+      setErro(err instanceof Error ? err.message : 'Erro ao gerar backup');
     } finally {
       setExportando(false);
     }
@@ -97,7 +97,7 @@ export function BackupPage() {
       setPayloadValidado(payload);
       setConfirmRestoreOpen(true);
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao ler arquivo de backup.');
+      setErro(err instanceof Error ? err.message : 'Erro ao ler arquivo de backup');
     }
   };
 
@@ -114,10 +114,10 @@ export function BackupPage() {
       setConfirmRestoreOpen(false);
       setPayloadValidado(null);
       setMensagem(
-        `Backup restaurado com sucesso! Empresas: ${resumo.empresas}, Terceiros: ${resumo.terceiros}, Títulos: ${resumo.titulos}, Parcelas: ${resumo.parcelas}, Baixas: ${resumo.baixas}. Ponto de restauração automático criado.`,
+        `Backup restaurado: ${resumo.empresas} empresa(s), ${resumo.terceiros} terceiro(s), ${resumo.titulos} título(s), ${resumo.parcelas} parcela(s), ${resumo.baixas} baixa(s). Ponto de restauração automático criado.`,
       );
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Falha ao restaurar backup.');
+      setErro(err instanceof Error ? err.message : 'Falha ao restaurar backup');
     } finally {
       setRestoring(false);
     }
@@ -132,11 +132,11 @@ export function BackupPage() {
       setConfirmRevertOpen(false);
       setMensagem(
         ok
-          ? 'Estado anterior restaurado a partir do ponto de restauração automático.'
-          : 'Nenhum ponto de restauração automático disponível.',
+          ? 'Estado anterior restaurado a partir do ponto automático'
+          : 'Nenhum ponto de restauração automático disponível',
       );
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao reverter ponto de restauração.');
+      setErro(err instanceof Error ? err.message : 'Erro ao reverter ponto de restauração');
     } finally {
       setRestoring(false);
     }
@@ -145,45 +145,45 @@ export function BackupPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">
-          Backup e Restauração Local (JSON)
+        <h1 className="text-[28px] font-medium leading-[1.15] text-[#171717]">
+          Backup e restauração
         </h1>
-        <p className="text-sm text-slate-600">
-          Exporte cópias de segurança assinadas com checksum SHA-256 para a pasta Downloads do seu computador.
+        <p className="mt-1 text-sm text-[#525252]">
+          Cópias locais em JSON assinadas com checksum SHA-256
         </p>
         {typeof ultimoBackupMeta?.valor === 'string' && (
-          <p className="mt-1 text-xs text-emerald-700">
-            Último backup realizado em: {new Date(ultimoBackupMeta.valor).toLocaleString('pt-BR')}
+          <p className="mt-2 font-mono text-xs text-[#0f5c4d]">
+            Último backup: {new Date(ultimoBackupMeta.valor).toLocaleString('pt-BR')}
           </p>
         )}
       </div>
 
       {erro && (
-        <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-4 py-3 text-sm text-[#dc2626]">
           {erro}
         </div>
       )}
       {mensagem && (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-lg border border-[#16a34a]/20 bg-[#f0fdf4] px-4 py-3 text-sm text-[#15803d]">
           {mensagem}
         </div>
       )}
 
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Exportar */}
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-          <h2 className="text-sm font-semibold text-slate-900">Exportar Backup</h2>
-          <p className="text-xs text-slate-600">
-            <strong>Backup Completo</strong> inclui toda a base do PDF (até 167k terceiros).{' '}
-            <strong>Backup Rápido</strong> exporta empresas, movimentos, baixas e terceiros utilizados/manuais (arquivo bem menor).
+        <div className="surface-card space-y-4 p-6">
+          <h2 className="text-sm font-medium text-[#171717]">Exportar backup</h2>
+          <p className="text-xs leading-relaxed text-[#525252]">
+            O backup completo inclui toda a base de terceiros do PDF. O backup rápido exporta empresas, movimentos, baixas e apenas os terceiros utilizados ou manuais.
           </p>
 
           {exportando && (
-            <div className="space-y-1">
-              <div className="text-xs text-slate-600">Gerando arquivo... {progresso}%</div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="space-y-2">
+              <div className="text-xs tabular-nums text-[#525252]">
+                Gerando arquivo: {progresso}%
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded bg-[#f4f4f5]">
                 <div
-                  className="h-full bg-emerald-600 transition-all"
+                  className="h-full bg-[#0f5c4d] transition-[width] duration-150"
                   style={{ width: `${progresso}%` }}
                 />
               </div>
@@ -195,33 +195,32 @@ export function BackupPage() {
               type="button"
               disabled={exportando}
               onClick={() => handleExportar('COMPLETO')}
-              className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              className="btn-primary text-xs"
             >
-              <Download className="h-4 w-4" />
-              Backup Completo (.json)
+              <Download strokeWidth={1.5} className="h-4 w-4" />
+              Backup completo (.json)
             </button>
             <button
               type="button"
               disabled={exportando}
               onClick={() => handleExportar('RAPIDO')}
-              className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="btn-secondary text-xs"
             >
-              <Download className="h-4 w-4" />
-              Backup Rápido (.json)
+              <Download strokeWidth={1.5} className="h-4 w-4 text-[#525252]" />
+              Backup rápido (.json)
             </button>
           </div>
         </div>
 
-        {/* Restaurar */}
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-          <h2 className="text-sm font-semibold text-slate-900">Restaurar Backup</h2>
-          <p className="text-xs text-slate-600">
-            O arquivo é validado integralmente pelo checksum SHA-256 antes de gravar no IndexedDB, criando um ponto de restauração automático.
+        <div className="surface-card space-y-4 p-6">
+          <h2 className="text-sm font-medium text-[#171717]">Restaurar backup</h2>
+          <p className="text-xs leading-relaxed text-[#525252]">
+            A integridade do SHA-256 é validada antes de gravar no IndexedDB, criando um ponto de restauração automático.
           </p>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700">
-            <Upload className="h-4 w-4" />
-            Selecionar arquivo de backup (.json)
+          <label className="btn-secondary inline-flex cursor-pointer text-xs">
+            <Upload strokeWidth={1.5} className="h-4 w-4 text-[#525252]" />
+            Selecionar arquivo (.json)
             <input
               type="file"
               accept="application/json,.json"
@@ -235,21 +234,20 @@ export function BackupPage() {
           </label>
 
           {pontoAuto && (
-            <div className="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 space-y-2">
-              <div className="flex items-center gap-1.5 font-semibold">
-                <ShieldAlert className="h-4 w-4" />
+            <div className="space-y-2 rounded-lg border border-[#b45309]/25 bg-[#fffbeb] p-4 text-xs text-[#92400e]">
+              <div className="flex items-center gap-2 font-medium">
+                <ShieldAlert strokeWidth={1.5} className="h-4 w-4 shrink-0" />
                 Ponto de restauração automático disponível
               </div>
               <div>
-                Salvo antes da última restauração em{' '}
-                {new Date(pontoAuto.criadoEm).toLocaleString('pt-BR')}.
+                Salvo em {new Date(pontoAuto.criadoEm).toLocaleString('pt-BR')}
               </div>
               <button
                 type="button"
                 onClick={() => setConfirmRevertOpen(true)}
-                className="inline-flex items-center gap-1 rounded border border-amber-400 bg-white px-2.5 py-1 font-medium text-amber-900 hover:bg-amber-100"
+                className="btn-secondary text-xs"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <RotateCcw strokeWidth={1.5} className="h-4 w-4 text-[#525252]" />
                 Desfazer última restauração
               </button>
             </div>

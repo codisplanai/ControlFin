@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Building2, Check, Edit2, Plus, Search, ArrowRightLeft } from 'lucide-react';
+import { Check, Edit2, Plus, Search, ArrowRightLeft } from 'lucide-react';
 import type { Empresa } from '../types/domain';
 import {
   atualizarEmpresa,
@@ -32,6 +32,7 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
   const [empresaDestinoId, setEmpresaDestinoId] = useState('');
 
   const empresas = useLiveQuery(() => listarEmpresas(filtro), [filtro], []);
+  const todasEmpresas = useLiveQuery(() => listarEmpresas(''), [], []);
   const legados = useLiveQuery(() => listarLancamentosSemEmpresa(), [], []);
 
   const limparForm = () => {
@@ -62,14 +63,14 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
     try {
       if (editandoId) {
         await atualizarEmpresa(editandoId, { codigo, razaoSocial, cnpj, ativo });
-        setSucesso('Empresa atualizada com sucesso.');
+        setSucesso('Empresa atualizada');
       } else {
         const criada = await criarEmpresa({ codigo, razaoSocial, cnpj, ativo });
-        setSucesso(`Empresa "${criada.razaoSocial}" cadastrada e pronta para uso.`);
+        setSucesso(`Empresa "${criada.razaoSocial}" cadastrada`);
       }
       limparForm();
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao salvar empresa.');
+      setErro(err instanceof Error ? err.message : 'Erro ao salvar empresa');
     } finally {
       setIsSubmitting(false);
     }
@@ -82,9 +83,9 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
     setSucesso(null);
     try {
       const qtd = await vincularLancamentosSemEmpresa(empresaDestinoId);
-      setSucesso(`${qtd} lançamento(s) vinculado(s) com sucesso à empresa selecionada.`);
+      setSucesso(`${qtd} lançamento(s) vinculado(s) à empresa selecionada`);
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao vincular lançamentos.');
+      setErro(err instanceof Error ? err.message : 'Erro ao vincular lançamentos');
     } finally {
       setIsSubmitting(false);
     }
@@ -92,29 +93,35 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Empresas (Multiempresas)</h1>
-          <p className="text-sm text-slate-600">
-            Cada empresa possui movimentos, baixas e relatórios 100% isolados.
+          <h1 className="text-[28px] font-medium leading-[1.15] text-[#171717]">
+            Empresas
+          </h1>
+          <p className="mt-1 text-sm text-[#525252]">
+            Cada empresa mantém movimentos, baixas e relatórios isolados
           </p>
         </div>
 
-        <div className="flex rounded-md border border-slate-200 bg-white p-1 text-xs font-medium">
+        <div className="flex rounded-lg border border-[#171717]/[0.1] bg-white p-1 text-xs font-medium">
           <button
             type="button"
             onClick={() => setAba('cadastro')}
-            className={`rounded px-3 py-1.5 ${
-              aba === 'cadastro' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+            className={`rounded-[6px] px-3 py-1.5 transition-colors duration-150 ${
+              aba === 'cadastro'
+                ? 'bg-[#0f5c4d] text-white'
+                : 'text-[#525252] hover:bg-[#f4f4f5]'
             }`}
           >
-            Cadastro de Empresas
+            Cadastro de empresas
           </button>
           <button
             type="button"
             onClick={() => setAba('legados')}
-            className={`rounded px-3 py-1.5 ${
-              aba === 'legados' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+            className={`rounded-[6px] px-3 py-1.5 transition-colors duration-150 ${
+              aba === 'legados'
+                ? 'bg-[#0f5c4d] text-white'
+                : 'text-[#525252] hover:bg-[#f4f4f5]'
             }`}
           >
             Lançamentos anteriores ({legados.length})
@@ -123,32 +130,31 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
       </div>
 
       {erro && (
-        <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] px-4 py-3 text-sm text-[#dc2626]">
           {erro}
         </div>
       )}
       {sucesso && (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-lg border border-[#16a34a]/20 bg-[#f0fdf4] px-4 py-3 text-sm text-[#15803d]">
           {sucesso}
         </div>
       )}
 
       {aba === 'cadastro' ? (
         <div className="grid gap-6 lg:grid-cols-3">
-          {/* Formulário */}
           <form
             onSubmit={handleSubmit}
-            className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm space-y-4 h-fit"
+            className="surface-card h-fit space-y-4 p-6"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">
-                {editandoId ? 'Editar Empresa' : 'Nova Empresa'}
+              <h2 className="text-sm font-medium text-[#171717]">
+                {editandoId ? 'Editar empresa' : 'Nova empresa'}
               </h2>
               {editandoId && (
                 <button
                   type="button"
                   onClick={limparForm}
-                  className="text-xs text-slate-500 hover:underline"
+                  className="text-xs text-[#525252] hover:underline"
                 >
                   Cancelar edição
                 </button>
@@ -156,7 +162,7 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium text-[#525252]">
                 Código único *
               </label>
               <input
@@ -165,12 +171,12 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
                 placeholder="Ex: 001 ou DESING"
                 value={codigo}
                 onChange={(e) => setCodigo(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                className="field-control"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium text-[#525252]">
                 Razão social / Nome *
               </label>
               <input
@@ -179,12 +185,12 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
                 placeholder="Ex: DESING"
                 value={razaoSocial}
                 onChange={(e) => setRazaoSocial(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                className="field-control"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium text-[#525252]">
                 CNPJ (opcional)
               </label>
               <input
@@ -192,16 +198,18 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
                 placeholder="00.000.000/0000-00"
                 value={cnpj}
                 onChange={(e) => setCnpj(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                className="field-control"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">Situação</label>
+              <label className="mb-1 block text-xs font-medium text-[#525252]">
+                Situação
+              </label>
               <select
                 value={ativo}
                 onChange={(e) => setAtivo(Number(e.target.value) as 0 | 1)}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                className="field-control"
               >
                 <option value={1}>Ativa</option>
                 <option value={0}>Inativa</option>
@@ -211,77 +219,78 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="btn-primary w-full"
             >
-              <Plus className="h-4 w-4" />
+              <Plus strokeWidth={1.5} className="h-4 w-4" />
               {isSubmitting
                 ? 'Salvando...'
                 : editandoId
-                  ? 'Salvar Alterações'
-                  : 'Cadastrar Empresa'}
+                  ? 'Salvar alterações'
+                  : 'Cadastrar empresa'}
             </button>
           </form>
 
-          {/* Lista de empresas */}
-          <div className="lg:col-span-2 rounded-lg border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
-              <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <div className="surface-card overflow-hidden lg:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#171717]/[0.08] p-4">
+              <div className="relative min-w-[220px] flex-1">
+                <Search
+                  strokeWidth={1.5}
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]"
+                />
                 <input
                   type="text"
-                  placeholder="Consultar por código, razão social ou CNPJ..."
+                  placeholder="Buscar por código, nome ou CNPJ"
                   value={filtro}
                   onChange={(e) => setFiltro(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 pl-9 pr-3 py-1.5 text-sm focus:border-emerald-600 focus:outline-none"
+                  className="field-control pl-9"
                 />
               </div>
-              <span className="text-xs text-slate-500">
+              <span className="font-mono text-xs tabular-nums text-[#737373]">
                 {empresas.length} empresa(s)
               </span>
             </div>
 
             {empresas.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-500">
-                Nenhuma empresa cadastrada ainda. Cadastre ao lado (ex.: DESING e MERCADÃO).
+              <div className="p-8 text-center text-sm text-[#737373]">
+                Nenhuma empresa cadastrada
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-600">
+                  <thead className="bg-[#fafafa] text-[#525252]">
                     <tr>
-                      <th className="px-4 py-2.5 font-medium">Código</th>
-                      <th className="px-4 py-2.5 font-medium">Empresa</th>
-                      <th className="px-4 py-2.5 font-medium">CNPJ</th>
-                      <th className="px-4 py-2.5 font-medium">Situação</th>
-                      <th className="px-4 py-2.5 text-right font-medium">Ações</th>
+                      <th className="px-4 py-3 font-medium">Código</th>
+                      <th className="px-4 py-3 font-medium">Empresa</th>
+                      <th className="px-4 py-3 font-medium">CNPJ</th>
+                      <th className="px-4 py-3 font-medium">Situação</th>
+                      <th className="px-4 py-3 text-right font-medium">Ações</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#171717]/[0.06]">
                     {empresas.map((emp) => {
                       const selecionada = emp.id === empresaAtivaId;
                       return (
                         <tr
                           key={emp.id}
-                          className={selecionada ? 'bg-emerald-50/50' : 'hover:bg-slate-50'}
+                          className={`transition-colors duration-150 ${
+                            selecionada ? 'bg-[#eef5f3]/60' : 'hover:bg-[#fafafa]'
+                          }`}
                         >
-                          <td className="px-4 py-3 font-mono font-semibold text-slate-900">
+                          <td className="px-4 py-3 font-mono font-medium text-[#171717]">
                             {emp.codigo}
                           </td>
-                          <td className="px-4 py-3 font-medium text-slate-900">
-                            <div className="flex items-center gap-2">
-                              <Building2 className="h-3.5 w-3.5 text-slate-400" />
-                              <span>{emp.razaoSocial}</span>
-                            </div>
+                          <td className="px-4 py-3 font-medium text-[#171717]">
+                            {emp.razaoSocial}
                           </td>
-                          <td className="px-4 py-3 font-mono text-slate-600">
+                          <td className="px-4 py-3 font-mono text-[#525252]">
                             {emp.cnpj || '—'}
                           </td>
                           <td className="px-4 py-3">
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                              className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-xs font-medium ${
                                 emp.ativo === 1
-                                  ? 'bg-emerald-50 text-emerald-700'
-                                  : 'bg-slate-100 text-slate-500'
+                                  ? 'border-[#16a34a]/20 bg-[#f0fdf4] text-[#15803d]'
+                                  : 'border-[#171717]/[0.08] bg-[#f4f4f5] text-[#737373]'
                               }`}
                             >
                               {emp.ativo === 1 ? 'Ativa' : 'Inativa'}
@@ -292,21 +301,21 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
                               <button
                                 type="button"
                                 onClick={() => setEmpresaAtivaId(emp.id)}
-                                className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${
+                                className={
                                   selecionada
-                                    ? 'bg-emerald-600 text-white'
-                                    : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-                                }`}
+                                    ? 'inline-flex items-center gap-1.5 rounded-lg bg-[#0f5c4d] px-3 py-1.5 text-xs font-medium text-white'
+                                    : 'inline-flex items-center gap-1.5 rounded-lg border border-[#171717]/[0.12] bg-white px-3 py-1.5 text-xs font-medium text-[#171717] transition-colors duration-150 hover:bg-[#f4f4f5]'
+                                }
                               >
-                                <Check className="h-3.5 w-3.5" />
+                                <Check strokeWidth={1.5} className="h-4 w-4" />
                                 {selecionada ? 'Selecionada' : 'Trabalhar'}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => iniciarEdicao(emp)}
-                                className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-[#171717]/[0.12] bg-white px-3 py-1.5 text-xs font-medium text-[#525252] transition-colors duration-150 hover:bg-[#f4f4f5] hover:text-[#171717]"
                               >
-                                <Edit2 className="h-3.5 w-3.5" />
+                                <Edit2 strokeWidth={1.5} className="h-4 w-4" />
                                 Editar
                               </button>
                             </div>
@@ -321,14 +330,14 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
           </div>
         </div>
       ) : (
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+        <div className="surface-card space-y-4 p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-medium text-[#171717]">
                 Lançamentos anteriores sem vínculo de empresa
               </h2>
-              <p className="text-xs text-slate-600">
-                Registros legados que não pertencem a nenhuma empresa ficam isolados aqui até serem vinculados.
+              <p className="mt-1 text-xs text-[#525252]">
+                Registros legados ficam isolados aqui até serem vinculados
               </p>
             </div>
             {legados.length > 0 && (
@@ -336,10 +345,10 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
                 <select
                   value={empresaDestinoId}
                   onChange={(e) => setEmpresaDestinoId(e.target.value)}
-                  className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                  className="field-control w-auto min-w-[240px]"
                 >
-                  <option value="">Selecione empresa destino...</option>
-                  {empresas.map((e) => (
+                  <option value="">Selecione empresa destino</option>
+                  {todasEmpresas.map((e) => (
                     <option key={e.id} value={e.id}>
                       {e.codigo} — {e.razaoSocial}
                     </option>
@@ -349,9 +358,9 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
                   type="button"
                   disabled={isSubmitting || !empresaDestinoId}
                   onClick={handleVincularLegados}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="btn-primary"
                 >
-                  <ArrowRightLeft className="h-4 w-4" />
+                  <ArrowRightLeft strokeWidth={1.5} className="h-4 w-4" />
                   Vincular todos ({legados.length})
                 </button>
               </div>
@@ -359,31 +368,33 @@ export function EmpresasPage({ empresaAtivaId }: EmpresasPageProps) {
           </div>
 
           {legados.length === 0 ? (
-            <div className="rounded border border-slate-100 bg-slate-50 p-6 text-center text-sm text-slate-500">
-              Não há lançamentos sem empresa no banco local.
+            <div className="rounded-lg border border-[#171717]/[0.08] bg-[#fafafa] p-6 text-center text-sm text-[#737373]">
+              Nenhum lançamento sem empresa no banco local
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600">
+                <thead className="bg-[#fafafa] text-[#525252]">
                   <tr>
-                    <th className="px-3 py-2">Tipo</th>
-                    <th className="px-3 py-2">Fornecedor</th>
-                    <th className="px-3 py-2">NF</th>
-                    <th className="px-3 py-2">Emissão</th>
-                    <th className="px-3 py-2 text-right">Valor</th>
+                    <th className="px-4 py-3 font-medium">Tipo</th>
+                    <th className="px-4 py-3 font-medium">Fornecedor</th>
+                    <th className="px-4 py-3 font-medium">NF</th>
+                    <th className="px-4 py-3 font-medium">Emissão</th>
+                    <th className="px-4 py-3 text-right font-medium">Valor</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#171717]/[0.06]">
                   {legados.map((l) => (
                     <tr key={l.id}>
-                      <td className="px-3 py-2">{l.tipo}</td>
-                      <td className="px-3 py-2">
+                      <td className="px-4 py-3">{l.tipo}</td>
+                      <td className="px-4 py-3">
                         {l.terceiroCodigo} — {l.terceiroNomeSnapshot}
                       </td>
-                      <td className="px-3 py-2 font-mono">{l.numeroNf}</td>
-                      <td className="px-3 py-2">{formatDateBR(l.dataEmissao)}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      <td className="px-4 py-3 font-mono">{l.numeroNf}</td>
+                      <td className="px-4 py-3 font-mono tabular-nums">
+                        {formatDateBR(l.dataEmissao)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-medium tabular-nums">
                         {formatCentsToBRL(l.valorTotalCentavos)}
                       </td>
                     </tr>

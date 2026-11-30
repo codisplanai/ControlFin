@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Edit2, FileUp, Plus, Search, Square, Users } from 'lucide-react';
+import { Edit2, FileUp, Plus, Search, Square } from 'lucide-react';
 import { db } from '../db/database';
 import type { Terceiro } from '../types/domain';
 import {
@@ -18,7 +18,6 @@ export function TerceirosPage() {
   const [pagina, setPagina] = useState(1);
   const pageSize = 50;
 
-  // Formulário manual
   const [modoEdicao, setModoEdicao] = useState(false);
   const [codigo, setCodigo] = useState('');
   const [razaoSocial, setRazaoSocial] = useState('');
@@ -30,7 +29,6 @@ export function TerceirosPage() {
   const [sucessoForm, setSucessoForm] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Importador PDF Worker
   const workerRef = useRef<Worker | null>(null);
   const [pdfRunning, setPdfRunning] = useState(false);
   const [pdfProgress, setPdfProgress] = useState<{
@@ -39,7 +37,10 @@ export function TerceirosPage() {
     importados: number;
     semNome: number;
   } | null>(null);
-  const [pdfMessage, setPdfMessage] = useState<string | null>(null);
+  const [pdfMessage, setPdfMessage] = useState<{
+    tone: 'ok' | 'error';
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
     return () => {
@@ -100,15 +101,13 @@ export function TerceirosPage() {
         observacoes,
         modoEdicao,
       });
-      setSucessoForm(
-        `Terceiro "${saved.codigo} — ${saved.razaoSocial}" salvo com sucesso.`,
-      );
+      setSucessoForm(`Terceiro "${saved.codigo} — ${saved.razaoSocial}" salvo`);
       limparForm();
     } catch (err) {
       if (err instanceof DuplicateTerceiroError) {
         setDuplicadoExistente(err.existing);
       }
-      setErroForm(err instanceof Error ? err.message : 'Erro ao salvar terceiro.');
+      setErroForm(err instanceof Error ? err.message : 'Erro ao salvar terceiro');
     } finally {
       setIsSubmitting(false);
     }
@@ -145,21 +144,23 @@ export function TerceirosPage() {
             importados: msg.importados,
             semNome: msg.semNome,
           });
-          setPdfMessage(
-            `Importação concluída: ${msg.importados.toLocaleString('pt-BR')} terceiros gravados localmente (${msg.semNome} sem razão social no PDF).`,
-          );
+          setPdfMessage({
+            tone: 'ok',
+            text: `Importação concluída: ${msg.importados.toLocaleString('pt-BR')} terceiros gravados localmente (${msg.semNome} sem razão social)`,
+          });
           worker.terminate();
           workerRef.current = null;
         } else if (msg.type === 'CANCELLED') {
           setPdfRunning(false);
-          setPdfMessage(
-            `Importação cancelada pelo usuário (${msg.importados.toLocaleString('pt-BR')} registros já gravados).`,
-          );
+          setPdfMessage({
+            tone: 'error',
+            text: `Importação cancelada (${msg.importados.toLocaleString('pt-BR')} registros gravados)`,
+          });
           worker.terminate();
           workerRef.current = null;
         } else if (msg.type === 'ERROR') {
           setPdfRunning(false);
-          setPdfMessage(`Erro ao ler PDF: ${msg.message}`);
+          setPdfMessage({ tone: 'error', text: `Erro ao ler PDF: ${msg.message}` });
           logSistema('ERROR', 'pdf-import', 'Falha na importação do PDF', msg.message);
           worker.terminate();
           workerRef.current = null;
@@ -168,7 +169,10 @@ export function TerceirosPage() {
 
       worker.onerror = (err) => {
         setPdfRunning(false);
-        setPdfMessage(`Erro no Worker do PDF: ${err.message || 'falha inesperada.'}`);
+        setPdfMessage({
+          tone: 'error',
+          text: `Erro no Worker do PDF: ${err.message || 'falha inesperada'}`,
+        });
         logSistema('ERROR', 'pdf-import', 'Worker crash no processamento do PDF', err.message);
         worker.terminate();
         workerRef.current = null;
@@ -177,9 +181,10 @@ export function TerceirosPage() {
       worker.postMessage({ type: 'START', buffer }, [buffer]);
     } catch (err) {
       setPdfRunning(false);
-      setPdfMessage(
-        err instanceof Error ? err.message : 'Não foi possível iniciar leitura do PDF.',
-      );
+      setPdfMessage({
+        tone: 'error',
+        text: err instanceof Error ? err.message : 'Não foi possível iniciar leitura do PDF',
+      });
     }
   };
 
@@ -193,49 +198,47 @@ export function TerceirosPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">
-            Cadastro de Terceiros / Fornecedores
-          </h1>
-          <p className="text-sm text-slate-600">
-            Base compartilhada entre empresas ({totalTerceiros.toLocaleString('pt-BR')}{' '}
-            registros locais no IndexedDB).
-          </p>
-        </div>
+      <div>
+        <h1 className="text-[28px] font-medium leading-[1.15] text-[#171717]">
+          Cadastro de terceiros
+        </h1>
+        <p className="mt-1 text-sm text-[#525252] tabular-nums">
+          Base compartilhada entre empresas — {totalTerceiros.toLocaleString('pt-BR')}{' '}
+          registros no IndexedDB
+        </p>
       </div>
 
       {/* Importação Local do PDF */}
-      <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="surface-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">
-              Importar base local do PDF (cadtercsimples.pdf)
+            <h2 className="text-sm font-medium text-[#171717]">
+              Importar base local de cadtercsimples.pdf
             </h2>
-            <p className="text-xs text-slate-600">
-              Processamento 100% local via Web Worker (pdf.js) preservando os códigos originais, sem travar a interface.
+            <p className="mt-1 text-xs text-[#525252]">
+              Leitura local em Web Worker preservando códigos originais e documentos
             </p>
             {pdfInfo?.importados && !pdfRunning && (
-              <p className="mt-1 text-[11px] text-emerald-700">
+              <p className="mt-2 font-mono text-xs tabular-nums text-[#0f5c4d]">
                 Última importação: {pdfInfo.importados.toLocaleString('pt-BR')} registros em{' '}
-                {pdfInfo.totalPaginas} páginas.
+                {pdfInfo.totalPaginas} páginas
               </p>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div>
             {pdfRunning ? (
               <button
                 type="button"
                 onClick={handleCancelPdf}
-                className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-3 py-2 text-xs font-medium text-white hover:bg-rose-700"
+                className="btn-danger text-xs"
               >
-                <Square className="h-3.5 w-3.5" />
+                <Square strokeWidth={1.5} className="h-4 w-4" />
                 Cancelar importação
               </button>
             ) : (
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800">
-                <FileUp className="h-4 w-4" />
+              <label className="btn-secondary cursor-pointer text-xs">
+                <FileUp strokeWidth={1.5} className="h-4 w-4 text-[#525252]" />
                 Selecionar cadtercsimples.pdf
                 <input
                   type="file"
@@ -253,18 +256,18 @@ export function TerceirosPage() {
         </div>
 
         {pdfProgress && pdfRunning && (
-          <div className="mt-3 space-y-1.5">
-            <div className="flex justify-between text-xs text-slate-600">
+          <div className="mt-4 space-y-2">
+            <div className="flex justify-between text-xs tabular-nums text-[#525252]">
               <span>
-                Lendo página {pdfProgress.paginaAtual} de {pdfProgress.totalPaginas || '...'}
+                Página {pdfProgress.paginaAtual} de {pdfProgress.totalPaginas || '...'}
               </span>
               <span>
                 {pdfProgress.importados.toLocaleString('pt-BR')} terceiros processados
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="h-2 w-full overflow-hidden rounded bg-[#f4f4f5]">
               <div
-                className="h-full bg-emerald-600 transition-all"
+                className="h-full bg-[#0f5c4d] transition-[width] duration-150"
                 style={{
                   width: pdfProgress.totalPaginas
                     ? `${Math.min(
@@ -273,7 +276,7 @@ export function TerceirosPage() {
                           (pdfProgress.paginaAtual / pdfProgress.totalPaginas) * 100,
                         ),
                       )}%`
-                    : '10%',
+                    : '8%',
                 }}
               />
             </div>
@@ -281,27 +284,32 @@ export function TerceirosPage() {
         )}
 
         {pdfMessage && (
-          <div className="mt-3 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
-            {pdfMessage}
+          <div
+            className={`mt-4 rounded-lg border px-4 py-3 text-xs ${
+              pdfMessage.tone === 'ok'
+                ? 'border-[#16a34a]/20 bg-[#f0fdf4] text-[#15803d]'
+                : 'border-[#dc2626]/20 bg-[#fef2f2] text-[#dc2626]'
+            }`}
+          >
+            {pdfMessage.text}
           </div>
         )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Cadastro Manual */}
         <form
           onSubmit={handleSubmit}
-          className="h-fit space-y-3 rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
+          className="surface-card h-fit space-y-4 p-6"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">
-              {modoEdicao ? 'Editar Terceiro' : 'Novo Terceiro / Fornecedor'}
+            <h2 className="text-sm font-medium text-[#171717]">
+              {modoEdicao ? 'Editar terceiro' : 'Novo terceiro'}
             </h2>
             {modoEdicao && (
               <button
                 type="button"
                 onClick={limparForm}
-                className="text-xs text-slate-500 hover:underline"
+                className="text-xs text-[#525252] hover:underline"
               >
                 Cancelar
               </button>
@@ -309,13 +317,13 @@ export function TerceirosPage() {
           </div>
 
           {erroForm && (
-            <div className="rounded border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
+            <div className="rounded-lg border border-[#dc2626]/20 bg-[#fef2f2] p-3 text-xs text-[#dc2626]">
               <p>{erroForm}</p>
               {duplicadoExistente && (
                 <button
                   type="button"
                   onClick={() => abrirEdicao(duplicadoExistente)}
-                  className="mt-1.5 font-semibold text-rose-900 underline"
+                  className="mt-2 font-medium underline"
                 >
                   Editar cadastro existente ({duplicadoExistente.codigo})
                 </button>
@@ -324,21 +332,21 @@ export function TerceirosPage() {
           )}
 
           {sucessoForm && (
-            <div className="rounded border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-800">
+            <div className="rounded-lg border border-[#16a34a]/20 bg-[#f0fdf4] p-3 text-xs text-[#15803d]">
               {sucessoForm}
             </div>
           )}
 
           <div>
-            <div className="flex items-center justify-between">
-              <label className="block text-xs font-medium text-slate-700">
+            <div className="mb-1 flex items-center justify-between">
+              <label className="block text-xs font-medium text-[#525252]">
                 Código do terceiro
               </label>
               {!modoEdicao && (
                 <button
                   type="button"
                   onClick={handleGerarCodigo}
-                  className="text-[11px] font-medium text-emerald-700 hover:underline"
+                  className="text-xs font-medium text-[#0f5c4d] hover:underline"
                 >
                   Gerar automático
                 </button>
@@ -347,15 +355,15 @@ export function TerceirosPage() {
             <input
               type="text"
               disabled={modoEdicao}
-              placeholder="Deixe vazio para gerar automático"
+              placeholder="Automático se vazio"
               value={codigo}
               onChange={(e) => setCodigo(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
+              className="field-control font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-[#525252]">
               Razão social / Nome *
             </label>
             <input
@@ -363,116 +371,120 @@ export function TerceirosPage() {
               required
               value={razaoSocial}
               onChange={(e) => setRazaoSocial(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="field-control"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-[#525252]">
               CNPJ / CPF *
             </label>
             <input
               type="text"
               required
-              placeholder="00.000.000/0000-00 ou CPF"
+              placeholder="00.000.000/0000-00"
               value={documentoOriginal}
               onChange={(e) => setDocumentoOriginal(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="field-control font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-[#525252]">
               Telefone (opcional)
             </label>
             <input
               type="text"
               value={telefone}
               onChange={(e) => setTelefone(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="field-control"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-[#525252]">
               Observações (opcional)
             </label>
             <textarea
               rows={2}
               value={observacoes}
               onChange={(e) => setObservacoes(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="field-control"
             />
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+            className="btn-primary w-full"
           >
-            <Plus className="h-4 w-4" />
+            <Plus strokeWidth={1.5} className="h-4 w-4" />
             {isSubmitting
               ? 'Salvando...'
               : modoEdicao
-                ? 'Salvar Alterações'
-                : 'Cadastrar Fornecedor'}
+                ? 'Salvar alterações'
+                : 'Cadastrar fornecedor'}
           </button>
         </form>
 
-        {/* Consulta Paginada */}
-        <div className="lg:col-span-2 rounded-lg border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
-            <div className="relative flex-1 min-w-[240px]">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <div className="surface-card overflow-hidden lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#171717]/[0.08] p-4">
+            <div className="relative min-w-[240px] flex-1">
+              <Search
+                strokeWidth={1.5}
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]"
+              />
               <input
                 type="text"
-                placeholder="Pesquisar por código, razão social ou CNPJ/CPF (com ou sem pontuação)..."
+                placeholder="Buscar por código, razão social ou CNPJ/CPF"
                 value={termo}
                 onChange={(e) => {
                   setTermo(e.target.value);
                   setPagina(1);
                 }}
-                className="w-full rounded-md border border-slate-300 pl-9 pr-3 py-1.5 text-sm focus:border-emerald-600 focus:outline-none"
+                className="field-control pl-9"
               />
             </div>
-            <div className="flex items-center gap-1.5 text-xs text-slate-500">
-              <Users className="h-4 w-4" />
-              <span>50 por página</span>
-            </div>
+            <span className="font-mono text-xs text-[#737373]">
+              50 por página
+            </span>
           </div>
 
           {listagem.itens.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">
-              Nenhum terceiro encontrado. Importe o `cadtercsimples.pdf` ou cadastre manualmente.
+            <div className="p-8 text-center text-sm text-[#737373]">
+              Nenhum terceiro encontrado
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600">
+                <thead className="bg-[#fafafa] text-[#525252]">
                   <tr>
-                    <th className="px-4 py-2.5 font-medium">Código</th>
-                    <th className="px-4 py-2.5 font-medium">CNPJ / CPF</th>
-                    <th className="px-4 py-2.5 font-medium">Razão Social / Nome</th>
-                    <th className="px-4 py-2.5 font-medium">Origem</th>
-                    <th className="px-4 py-2.5 text-right font-medium">Ação</th>
+                    <th className="px-4 py-3 font-medium">Código</th>
+                    <th className="px-4 py-3 font-medium">CNPJ / CPF</th>
+                    <th className="px-4 py-3 font-medium">Razão social / Nome</th>
+                    <th className="px-4 py-3 font-medium">Origem</th>
+                    <th className="px-4 py-3 text-right font-medium">Ação</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#171717]/[0.06]">
                   {listagem.itens.map((t) => (
-                    <tr key={t.codigo} className="hover:bg-slate-50">
-                      <td className="px-4 py-2 font-mono font-semibold text-slate-900">
+                    <tr
+                      key={t.codigo}
+                      className="transition-colors duration-150 hover:bg-[#fafafa]"
+                    >
+                      <td className="px-4 py-2 font-mono font-medium text-[#171717]">
                         {t.codigo}
                       </td>
-                      <td className="px-4 py-2 font-mono text-slate-700">
+                      <td className="px-4 py-2 font-mono text-[#525252]">
                         {t.documentoOriginal}
                       </td>
-                      <td className="px-4 py-2 text-slate-800">
+                      <td className="px-4 py-2 text-[#171717]">
                         {t.razaoSocial || (
-                          <span className="italic text-slate-400">(Sem razão social)</span>
+                          <span className="text-[#737373]">(Sem razão social)</span>
                         )}
                       </td>
                       <td className="px-4 py-2">
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                        <span className="rounded bg-[#f4f4f5] px-2 py-0.5 font-mono text-xs text-[#525252]">
                           {t.origem}
                         </span>
                       </td>
@@ -480,9 +492,9 @@ export function TerceirosPage() {
                         <button
                           type="button"
                           onClick={() => abrirEdicao(t)}
-                          className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#171717]/[0.12] bg-white px-3 py-1 text-xs font-medium text-[#525252] transition-colors duration-150 hover:bg-[#f4f4f5] hover:text-[#171717]"
                         >
-                          <Edit2 className="h-3 w-3" />
+                          <Edit2 strokeWidth={1.5} className="h-4 w-4" />
                           Editar
                         </button>
                       </td>
@@ -504,4 +516,3 @@ export function TerceirosPage() {
     </div>
   );
 }
-

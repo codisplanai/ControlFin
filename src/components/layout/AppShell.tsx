@@ -10,8 +10,6 @@ import {
   BarChart3,
   DatabaseBackup,
   Activity,
-  ShieldCheck,
-  WifiOff,
   Menu,
   X,
 } from 'lucide-react';
@@ -29,23 +27,39 @@ export type AppRoute =
   | 'backup'
   | 'diagnostico';
 
-interface NavItem {
-  id: AppRoute;
+interface NavGroup {
   label: string;
-  icon: typeof LayoutDashboard;
+  items: Array<{
+    id: AppRoute;
+    label: string;
+    icon: typeof LayoutDashboard;
+  }>;
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { id: 'dashboard', label: 'Painel Inicial', icon: LayoutDashboard },
-  { id: 'empresas', label: 'Empresas', icon: Building2 },
-  { id: 'terceiros', label: 'Cadastro de Terceiros', icon: Users },
-  { id: 'duplicatas', label: 'Duplicatas a Pagar', icon: FileText },
-  { id: 'devolucoes', label: 'Devoluções a Receber', icon: RotateCcw },
-  { id: 'importar-excel', label: 'Importação de Excel', icon: FileSpreadsheet },
-  { id: 'baixas', label: 'Pagamentos e Recebimentos', icon: Wallet },
-  { id: 'relatorios', label: 'Relatórios', icon: BarChart3 },
-  { id: 'backup', label: 'Backup e Restauração', icon: DatabaseBackup },
-  { id: 'diagnostico', label: 'Diagnóstico PWA', icon: Activity },
+const NAV_GROUPS: NavGroup[] = [
+  {
+    label: 'Visão geral',
+    items: [{ id: 'dashboard', label: 'Painel inicial', icon: LayoutDashboard }],
+  },
+  {
+    label: 'Movimentação',
+    items: [
+      { id: 'duplicatas', label: 'Duplicatas a pagar', icon: FileText },
+      { id: 'devolucoes', label: 'Devoluções a receber', icon: RotateCcw },
+      { id: 'baixas', label: 'Pagamentos e recebimentos', icon: Wallet },
+      { id: 'importar-excel', label: 'Importação de Excel', icon: FileSpreadsheet },
+      { id: 'relatorios', label: 'Relatórios', icon: BarChart3 },
+    ],
+  },
+  {
+    label: 'Base e segurança',
+    items: [
+      { id: 'terceiros', label: 'Cadastro de terceiros', icon: Users },
+      { id: 'empresas', label: 'Empresas', icon: Building2 },
+      { id: 'backup', label: 'Backup e restauração', icon: DatabaseBackup },
+      { id: 'diagnostico', label: 'Diagnóstico PWA', icon: Activity },
+    ],
+  },
 ];
 
 interface AppShellProps {
@@ -87,47 +101,40 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Cabeçalho fixo no topo */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-slate-900 text-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+    <div className="min-h-screen bg-[#fafafa] text-[#171717]">
+      {/* Barra superior calma */}
+      <header className="sticky top-0 z-30 h-14 border-b border-[#171717]/[0.08] bg-white">
+        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="Abrir menu"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="rounded p-1.5 text-slate-300 hover:bg-slate-800 lg:hidden"
+              className="rounded-lg p-2 text-[#525252] transition-colors duration-150 hover:bg-[#f4f4f5] lg:hidden"
             >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileMenuOpen ? (
+                <X strokeWidth={1.5} className="h-4 w-4" />
+              ) : (
+                <Menu strokeWidth={1.5} className="h-4 w-4" />
+              )}
             </button>
-            <div>
-              <div className="text-sm font-bold tracking-tight text-white">
+            <div className="flex items-baseline gap-3">
+              <span className="text-base font-semibold text-[#171717]">
+                ControlFin
+              </span>
+              <span className="hidden text-xs text-[#737373] sm:inline">
                 Controle Financeiro Multiempresas
-              </div>
-              <div className="text-[11px] text-slate-400">
-                {empresaAtiva ? (
-                  <span>
-                    Empresa ativa:{' '}
-                    <strong className="text-emerald-400">
-                      {empresaAtiva.codigo} — {empresaAtiva.razaoSocial}
-                    </strong>
-                  </span>
-                ) : (
-                  <span className="text-amber-300">
-                    Nenhuma empresa selecionada
-                  </span>
-                )}
-              </div>
+              </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
               <label
                 htmlFor="empresa-ativa-select"
-                className="text-xs font-medium text-slate-300"
+                className="hidden text-xs font-medium text-[#525252] sm:inline"
               >
-                Empresa:
+                Empresa
               </label>
               <select
                 id="empresa-ativa-select"
@@ -136,14 +143,14 @@ export function AppShell({
                 onChange={(e) => {
                   if (e.target.value) onSelectEmpresa(e.target.value);
                 }}
-                className="min-w-[220px] rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-white focus:border-emerald-400 focus:outline-none"
+                className="h-9 min-w-[200px] max-w-[320px] rounded-lg border border-[#171717]/[0.14] bg-[#fafafa] px-3 text-xs font-medium text-[#171717] transition-colors duration-150 focus:border-[#0f5c4d] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0f5c4d]"
               >
                 {empresas.length === 0 ? (
                   <option value="">Cadastre uma empresa</option>
                 ) : (
                   <>
                     {!empresaAtiva && (
-                      <option value="">Selecione uma empresa...</option>
+                      <option value="">Selecione uma empresa</option>
                     )}
                     {empresas.map((emp) => (
                       <option key={emp.id} value={emp.id}>
@@ -157,66 +164,69 @@ export function AppShell({
             </div>
 
             <div
-              title="Todo processamento e armazenamento ocorre localmente neste computador via IndexedDB."
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
-                online
-                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                  : 'border-amber-400/40 bg-amber-500/20 text-amber-200'
-              }`}
+              title="Processamento e armazenamento 100% local via IndexedDB"
+              className="hidden items-center gap-2 text-xs text-[#525252] md:flex"
             >
-              {online ? (
-                <ShieldCheck className="h-3.5 w-3.5" />
-              ) : (
-                <WifiOff className="h-3.5 w-3.5" />
-              )}
-              <span>
-                {online
-                  ? 'Modo Local / Offline • Salvo no dispositivo'
-                  : 'Sem internet • Operando 100% Offline'}
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  online ? 'bg-[#16a34a]' : 'bg-[#b45309]'
+                }`}
+              />
+              <span className="font-mono">
+                {online ? 'Local • IndexedDB' : 'Offline • IndexedDB'}
               </span>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="flex">
-        {/* Menu lateral */}
+      <div className="mx-auto flex max-w-[1440px]">
+        {/* Sidebar agrupada em grade de 4px */}
         <aside
           className={`${
             mobileMenuOpen ? 'block' : 'hidden'
-          } fixed inset-y-0 left-0 top-[57px] z-20 w-64 shrink-0 border-r border-slate-200 bg-white p-3 lg:static lg:block lg:min-h-[calc(100vh-57px)]`}
+          } fixed inset-y-0 left-0 top-14 z-20 w-64 shrink-0 border-r border-[#171717]/[0.08] bg-white p-4 lg:static lg:block lg:min-h-[calc(100vh-56px)]`}
         >
-          <nav aria-label="Menu principal" className="space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = activeRoute === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNav(item.id)}
-                  className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
-                      : 'text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  <Icon
-                    className={`h-4 w-4 shrink-0 ${
-                      active ? 'text-emerald-700' : 'text-slate-500'
-                    }`}
-                  />
-                  <span className="truncate">{item.label}</span>
-                </button>
-              );
-            })}
+          <nav aria-label="Menu principal" className="space-y-6">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.label}>
+                <div className="px-3 pb-2 text-xs font-medium text-[#737373]">
+                  {group.label}
+                </div>
+                <div className="space-y-1">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = activeRoute === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleNav(item.id)}
+                        className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors duration-150 ${
+                          active
+                            ? 'bg-[#eef5f3] font-medium text-[#0f5c4d]'
+                            : 'text-[#525252] hover:bg-[#f4f4f5] hover:text-[#171717]'
+                        }`}
+                      >
+                        <Icon
+                          strokeWidth={1.5}
+                          className={`h-4 w-4 shrink-0 ${
+                            active ? 'text-[#0f5c4d]' : 'text-[#737373]'
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </nav>
         </aside>
 
-        {/* Área principal */}
-        <main className="min-w-0 flex-1 p-4 sm:p-6">{children}</main>
+        {/* Conteúdo principal */}
+        <main className="min-w-0 flex-1 p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );
 }
-

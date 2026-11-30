@@ -14,7 +14,7 @@ export function TerceiroCombobox({
   value,
   onSelect,
   disabled,
-  placeholder = 'Buscar por código, nome ou CNPJ/CPF...',
+  placeholder = 'Buscar por código, nome ou CNPJ/CPF',
 }: TerceiroComboboxProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Terceiro[]>([]);
@@ -67,6 +67,7 @@ export function TerceiroCombobox({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!open && (e.key === 'ArrowDown' || e.key === 'Enter')) {
+      if (e.key === 'Enter') e.preventDefault();
       setOpen(true);
       return;
     }
@@ -89,7 +90,10 @@ export function TerceiroCombobox({
   return (
     <div ref={containerRef} className="relative">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search
+          strokeWidth={1.5}
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]"
+        />
         <input
           type="text"
           disabled={disabled}
@@ -102,7 +106,7 @@ export function TerceiroCombobox({
             if (value) onSelect(null);
           }}
           onKeyDown={handleKeyDown}
-          className="w-full rounded-md border border-slate-300 bg-white pl-9 pr-8 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:bg-slate-100"
+          className="w-full rounded-lg border border-[#171717]/[0.14] bg-white pl-9 pr-8 py-2 text-sm text-[#171717] placeholder:text-[#737373] transition-colors duration-150 focus:border-[#0f5c4d] focus:outline-none focus:ring-1 focus:ring-[#0f5c4d] disabled:bg-[#f4f4f5]"
         />
         {(query || value) && !disabled && (
           <button
@@ -113,9 +117,9 @@ export function TerceiroCombobox({
               onSelect(null);
               setOpen(true);
             }}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#737373] hover:text-[#171717]"
           >
-            <X className="h-4 w-4" />
+            <X strokeWidth={1.5} className="h-4 w-4" />
           </button>
         )}
       </div>
@@ -123,11 +127,11 @@ export function TerceiroCombobox({
       {open && (
         <div
           role="listbox"
-          className="absolute z-40 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-slate-200 bg-white shadow-lg"
+          className="absolute z-40 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-[#171717]/[0.1] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
         >
           {results.length === 0 ? (
-            <div className="px-3 py-2 text-xs text-slate-500">
-              Nenhum fornecedor encontrado para "{query}".
+            <div className="px-3 py-2 text-xs text-[#737373]">
+              Nenhum fornecedor encontrado para &ldquo;{query}&rdquo;
             </div>
           ) : (
             results.map((item, idx) => (
@@ -138,18 +142,20 @@ export function TerceiroCombobox({
                 aria-selected={idx === activeIndex}
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => pick(item)}
-                className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs ${
-                  idx === activeIndex ? 'bg-emerald-50 text-emerald-950' : 'text-slate-700 hover:bg-slate-50'
+                className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-xs transition-colors duration-150 ${
+                  idx === activeIndex
+                    ? 'bg-[#eef5f3] text-[#0f5c4d]'
+                    : 'text-[#525252] hover:bg-[#f4f4f5]'
                 }`}
               >
-                <div className="min-w-0">
-                  <span className="font-mono font-semibold text-slate-900">{item.codigo}</span>
-                  <span className="mx-1.5 text-slate-400">—</span>
-                  <span className="truncate font-medium">
+                <div className="min-w-0 truncate">
+                  <span className="font-mono font-medium text-[#171717]">{item.codigo}</span>
+                  <span className="mx-1.5 text-[#737373]">—</span>
+                  <span className="font-medium text-[#171717]">
                     {item.razaoSocial || '(Sem razão social)'}
                   </span>
                 </div>
-                <span className="shrink-0 font-mono text-[11px] text-slate-500">
+                <span className="shrink-0 font-mono text-xs text-[#737373]">
                   {item.documentoOriginal}
                 </span>
               </button>
@@ -160,4 +166,3 @@ export function TerceiroCombobox({
     </div>
   );
 }
-
