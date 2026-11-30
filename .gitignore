@@ -7,4 +7,6 @@ cadtercsimples.pdf
 Thumbs.db
 coverage/
 *.tsbuildinfo
+*.xls
+*.XLS
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, Download, Play } from 'lucide-react';
+import { BarChart3, Download, FileText, Play } from 'lucide-react';
 import type { Empresa, StatusParcela, Terceiro } from '../types/domain';
 import {
   gerarRelatorio,
@@ -7,6 +7,7 @@ import {
   type TipoRelatorio,
 } from '../services/relatoriosService';
 import type { ExcelWorkerResponse } from '../workers/excel.worker';
+import { baixarRelatorioPdf } from '../utils/reportPdf';
 import { formatCentsToBRL } from '../utils/money';
 import { DateInput } from '../components/ui/DateInput';
 import { TerceiroCombobox } from '../components/ui/TerceiroCombobox';
@@ -70,6 +71,10 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
     setExporting(true);
     setErro(null);
     try {
+      const totalItens = resultado.gruposFornecedores.reduce(
+        (acc, g) => acc + g.itens.length,
+        0,
+      );
       const buffer = await new Promise<ArrayBuffer>((resolve, reject) => {
         const worker = new Worker(
           new URL('../workers/excel.worker.ts', import.meta.url),
@@ -91,6 +96,23 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
           headers: resultado.colunas,
           rows: resultado.linhas.map((l) => l.celulas),
           totalRow: resultado.linhaTotal,
+          resumoFornecedores: {
+            headers: ['Código', 'CNPJ / CPF', 'Fornecedor', 'Qtd. Títulos', 'Total (R$)'],
+            rows: resultado.gruposFornecedores.map((g) => [
+              g.terceiroCodigo,
+              g.terceiroDoc,
+              g.terceiroNome,
+              g.itens.length,
+              Math.round(g.totalCentavos) / 100,
+            ]),
+            totalRow: [
+              'TOTAL GERAL',
+              '',
+              `${resultado.gruposFornecedores.length} fornecedor(es)`,
+              totalItens,
+              Math.round(resultado.totalCentavos) / 100,
+            ],
+          },
         });
       });
 
@@ -111,6 +133,16 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
     }
   };
 
+  const handleExportarPdf = () => {
+    if (!resultado) return;
+    setErro(null);
+    try {
+      baixarRelatorioPdf(resultado);
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : 'Erro ao gerar PDF.');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -118,7 +150,7 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
           Relatórios Financeiros (Locais)
         </h1>
         <p className="text-sm text-slate-600">
-          Processados exclusivamente no navegador e exportáveis em Excel (.xlsx).
+          Com somas por fornecedor, soma geral e exportação local em PDF (modelo fiscal) ou Excel (.xlsx).
         </p>
       </div>
 
@@ -210,7 +242,7 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
             Relatório consolidado (todas as empresas) — padrão: apenas empresa selecionada
           </label>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={loading}
@@ -221,56 +253,161 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
               {loading ? 'Processando...' : 'Gerar Relatório'}
             </button>
             {resultado && (
-              <button
-                type="button"
-                disabled={exporting}
-                onClick={handleExportarXlsx}
-                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-              >
-                <Download className="h-4 w-4" />
-                {exporting ? 'Exportando...' : 'Exportar Excel (.xlsx)'}
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={handleExportarPdf}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700"
+                >
+                  <FileText className="h-4 w-4" />
+                  Exportar PDF (.pdf)
+                </button>
+                <button
+                  type="button"
+                  disabled={exporting}
+                  onClick={handleExportarXlsx}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  <Download className="h-4 w-4" />
+                  {exporting ? 'Exportando...' : 'Exportar Excel (.xlsx)'}
+                </button>
+              </>
             )}
           </div>
         </div>
       </div>
 
       {resultado && (
-        <div className="rounded-lg border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <BarChart3 className="h-4 w-4 text-emerald-700" />
-              {resultado.titulo} ({resultado.linhas.length} linhas)
-            </div>
-            <div className="text-sm font-bold tabular-nums text-slate-900">
-              Total geral: {formatCentsToBRL(resultado.totalCentavos)}
-            </div>
-          </div>
-
-          {resultado.linhas.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">
-              Nenhum registro encontrado para os filtros informados.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600">
-                  <tr>
-                    {resultado.colunas.map((c) => (
-                      <th key={c} className="px-3 py-2.5 font-medium">
-                        {c}
-                      </th>
+        <div className="space-y-6">
+          {/* Resumo por Fornecedor */}
+          {resultado.gruposFornecedores.length > 0 && (
+            <div className="rounded-lg border border-slate-200 bg-white shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
+                <span className="text-sm font-semibold text-slate-900">
+                  Resumo por Fornecedor ({resultado.gruposFornecedores.length} fornecedor(es))
+                </span>
+                <span className="text-sm font-bold tabular-nums text-slate-900">
+                  Total Geral: {formatCentsToBRL(resultado.totalCentavos)}
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 text-slate-600">
+                    <tr>
+                      <th className="px-3 py-2 font-medium">Código</th>
+                      <th className="px-3 py-2 font-medium">CNPJ / CPF</th>
+                      <th className="px-3 py-2 font-medium">Fornecedor</th>
+                      <th className="px-3 py-2 text-right font-medium">Qtd. Itens</th>
+                      <th className="px-3 py-2 text-right font-medium">Total do Fornecedor</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {resultado.gruposFornecedores.map((g) => (
+                      <tr key={`${g.terceiroCodigo}-${g.terceiroDoc}`} className="hover:bg-slate-50">
+                        <td className="px-3 py-2 font-mono font-semibold text-slate-900">
+                          {g.terceiroCodigo || '—'}
+                        </td>
+                        <td className="px-3 py-2 font-mono text-slate-600">
+                          {g.terceiroDoc || '—'}
+                        </td>
+                        <td className="px-3 py-2 font-medium text-slate-800">
+                          {g.terceiroNome}
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums">
+                          {g.itens.length}
+                        </td>
+                        <td className="px-3 py-2 text-right font-semibold tabular-nums text-slate-900">
+                          {formatCentsToBRL(g.totalCentavos)}
+                        </td>
+                      </tr>
                     ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {resultado.linhas.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50">
-                      {row.celulas.map((cell, i) => (
+                  </tbody>
+                  <tfoot className="bg-slate-100 font-bold text-slate-900">
+                    <tr>
+                      <td className="px-3 py-2.5" colSpan={3}>
+                        TOTAL GERAL (TODOS OS FORNECEDORES)
+                      </td>
+                      <td className="px-3 py-2.5 text-right tabular-nums">
+                        {resultado.gruposFornecedores.reduce(
+                          (acc, g) => acc + g.itens.length,
+                          0,
+                        )}
+                      </td>
+                      <td className="px-3 py-2.5 text-right tabular-nums">
+                        {formatCentsToBRL(resultado.totalCentavos)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Detalhamento */}
+          <div className="rounded-lg border border-slate-200 bg-white shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <BarChart3 className="h-4 w-4 text-emerald-700" />
+                {resultado.titulo} ({resultado.linhas.filter((l) => !l.isSubtotal).length} itens)
+              </div>
+              <div className="text-sm font-bold tabular-nums text-slate-900">
+                Total geral: {formatCentsToBRL(resultado.totalCentavos)}
+              </div>
+            </div>
+
+            {resultado.linhas.length === 0 ? (
+              <div className="p-8 text-center text-sm text-slate-500">
+                Nenhum registro encontrado para os filtros informados.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 text-slate-600">
+                    <tr>
+                      {resultado.colunas.map((c) => (
+                        <th key={c} className="px-3 py-2.5 font-medium">
+                          {c}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {resultado.linhas.map((row) => (
+                      <tr
+                        key={row.id}
+                        className={
+                          row.isSubtotal
+                            ? 'bg-emerald-50/70 font-semibold text-slate-900'
+                            : 'hover:bg-slate-50'
+                        }
+                      >
+                        {row.celulas.map((cell, i) => (
+                          <td
+                            key={i}
+                            className={`px-3 py-2 ${
+                              typeof cell === 'number'
+                                ? 'text-right tabular-nums font-medium'
+                                : ''
+                            }`}
+                          >
+                            {typeof cell === 'number'
+                              ? cell.toLocaleString('pt-BR', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                })
+                              : cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-slate-100 font-semibold text-slate-900">
+                    <tr>
+                      {resultado.linhaTotal.map((cell, i) => (
                         <td
                           key={i}
-                          className={`px-3 py-2 ${
-                            typeof cell === 'number' ? 'text-right tabular-nums font-medium' : ''
+                          className={`px-3 py-2.5 ${
+                            typeof cell === 'number' ? 'text-right tabular-nums' : ''
                           }`}
                         >
                           {typeof cell === 'number'
@@ -282,33 +419,13 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
                         </td>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-                <tfoot className="bg-slate-100 font-semibold text-slate-900">
-                  <tr>
-                    {resultado.linhaTotal.map((cell, i) => (
-                      <td
-                        key={i}
-                        className={`px-3 py-2.5 ${
-                          typeof cell === 'number' ? 'text-right tabular-nums' : ''
-                        }`}
-                      >
-                        {typeof cell === 'number'
-                          ? cell.toLocaleString('pt-BR', {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            })
-                          : cell}
-                      </td>
-                    ))}
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          )}
+                  </tfoot>
+                </table>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
   );
 }
-

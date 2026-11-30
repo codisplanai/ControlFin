@@ -12,6 +12,7 @@ import {
   buildRelatorioWorkbook,
 } from '../src/workers/excelCore';
 import { gerarRelatorio } from '../src/services/relatoriosService';
+import { gerarRelatorioPdfBuffer } from '../src/utils/reportPdf';
 
 describe('excelCore and relatoriosService', () => {
   let desingId: string;
@@ -131,11 +132,11 @@ describe('excelCore and relatoriosService', () => {
     });
 
     const r1 = await gerarRelatorio('R1_A_PAGAR', { empresaId: desingId, consolidado: false });
-    expect(r1.linhas).toHaveLength(1);
+    expect(r1.linhas.filter((l) => !l.isSubtotal)).toHaveLength(1);
     expect(r1.totalCentavos).toBe(200000);
 
     const r1Cons = await gerarRelatorio('R1_A_PAGAR', { empresaId: desingId, consolidado: true });
-    expect(r1Cons.linhas).toHaveLength(2);
+    expect(r1Cons.linhas.filter((l) => !l.isSubtotal)).toHaveLength(2);
     expect(r1Cons.totalCentavos).toBe(900000);
 
     const r2 = await gerarRelatorio('R2_A_RECEBER', { empresaId: desingId });
@@ -151,7 +152,8 @@ describe('excelCore and relatoriosService', () => {
       empresaId: desingId,
       terceiroCodigo: '001234',
     });
-    expect(r5.linhas.length).toBe(2);
+    expect(r5.linhas.filter((l) => !l.isSubtotal).length).toBe(2);
+    expect(r5.linhas.filter((l) => l.isSubtotal).length).toBe(1);
     // R5 linhaTotal columns: 7=Valor Original (7500), 8=Baixado (2500), 9=Saldo Total (5000)
     expect(r5.linhaTotal[7]).toBe(7500);
     expect(r5.linhaTotal[8]).toBe(2500);
@@ -171,6 +173,121 @@ describe('excelCore and relatoriosService', () => {
     const valorCell = outSheet['H2'];
     expect(typeof valorCell.v).toBe('number');
     expect(valorCell.v).toBe(2000);
+  });
+
+  it('parses Prosoft 76-col ERP spreadsheet with header on row 4, extra cols and missing installment cols', async () => {
+    await salvarTerceiroManual({
+      codigo: '009948',
+      razaoSocial: 'AGRO COMERCIAL SHIMIZU 3K LTDA',
+      documentoOriginal: '00.994.870/0002-04',
+    });
+
+    const header = [
+      'Número Nota', 'Dt.Escritur.', 'Série', 'SubSér', 'CFOP', 'Terceiro', 'UF', 'Espécie',
+      'Desdob', 'Valor Contábil', 'Base ICMS', 'Valor ICMS', 'Cancel', 'Chave', 'Razão Social',
+      'Data Emissão', 'Valor Total DFe',
+    ];
+    const aoa = [
+      ['Consulta de Notas Fiscais de Saída'],
+      ['Empresa: 0093 - MERCADAO DE CARNES CARMO LTDA'],
+      [''],
+      header,
+      ['0000026699   ', '01/10/2026', '006', '', '5202', '00.994.870/0002-04', 'BA', 'NF-E', '0', 16.5, 16.5, 3.38, 'NÃO', '292610', 'AGRO COMERCIAL SHIMIZU 3K LTDA', '01/10/2026', 0],
+      ['0000026700   ', '02/10/2026', '006', '', '5202', '00.994.870/0002-04', 'BA', 'NF-E', '0', 99.9, 0, 0, 'SIM', '292611', 'AGRO COMERCIAL SHIMIZU 3K LTDA', '02/10/2026', 0],
+      ['0000026713   ', '05/10/2026', '006', '', '5202', '14.273.817/0010-39', 'BA', 'NF-E', '0', 504, 296.47, 80.05, 'NÃO', '292612', 'CABRAL & SOUSA LTDA   ', '04/10/2026', 0],
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Notas');
+    const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+
+    const rows = parseDevolucoesWorkbook(buf);
+    expect(rows).toHaveLength(3);
+
+    const preview = await validarGruposDevolucoes(rows, desingId);
+    const okRow = preview.find((g) => g.numeroNf === '0000026699')!;
+    const cancelRow = preview.find((g) => g.numeroNf === '0000026700')!;
+    const missingRow = preview.find((g) => g.numeroNf === '0000026713')!;
+
+    expect(okRow.status).toBe('OK');
+    expect(okRow.terceiroCodigo).toBe('009948');
+    expect(okRow.dataEmissao).toBe('2026-10-01');
+    expect(okRow.valorTotalCentavos).toBe(1650);
+    expect(okRow.parcelas).toEqual([
+      expect.objectContaining({
+        numeroFatura: '001/001',
+        vencimento: '2026-10-01',
+        valorCentavos: 1650,
+      }),
+    ]);
+
+    expect(cancelRow.status).toBe('ERRO');
+    expect(missingRow.status).toBe('FORNECEDOR_NAO_CADASTRADO');
+    expect(missingRow.dataEmissao).toBe('2026-10-05'); // Dt.Escritur. prioritized over Data Emissão
+    expect(missingRow.razaoSocialInformada).toBe('CABRAL & SOUSA LTDA');
+  });
+
+  it('computes per-supplier subtotals, grand total, 2-sheet xlsx and valid fiscal PDF', async () => {
+    await salvarTerceiroManual({
+      codigo: '005678',
+      razaoSocial: 'BRAVO CAMINHOES LTDA',
+      documentoOriginal: '00.251.951/0002-14',
+    });
+
+    await criarTituloComParcelas({
+      empresaId: desingId,
+      tipo: 'PAGAR',
+      terceiroCodigo: '001234',
+      dataEmissao: '2026-10-20',
+      numeroNf: '101',
+      valorTotalCentavos: 200000,
+      parcelas: [
+        { numeroFatura: '001/002', vencimento: '2026-11-20', valorCentavos: 100000 },
+        { numeroFatura: '002/002', vencimento: '2026-12-20', valorCentavos: 100000 },
+      ],
+    });
+    await criarTituloComParcelas({
+      empresaId: desingId,
+      tipo: 'PAGAR',
+      terceiroCodigo: '005678',
+      dataEmissao: '2026-10-28',
+      numeroNf: '182019',
+      valorTotalCentavos: 337000,
+      parcelas: [
+        { numeroFatura: '001/002', vencimento: '2026-11-26', valorCentavos: 168500 },
+        { numeroFatura: '002/002', vencimento: '2026-12-26', valorCentavos: 168500 },
+      ],
+    });
+
+    const r1 = await gerarRelatorio('R1_A_PAGAR', { empresaId: desingId });
+    expect(r1.gruposFornecedores).toHaveLength(2);
+    expect(r1.gruposFornecedores.map((g) => g.totalCentavos)).toEqual([200000, 337000]);
+    expect(r1.totalCentavos).toBe(537000);
+    expect(r1.linhas.filter((l) => l.isSubtotal)).toHaveLength(2);
+
+    const xlsxBuf = buildRelatorioWorkbook(
+      r1.tituloAba,
+      r1.colunas,
+      r1.linhas.map((l) => l.celulas),
+      r1.linhaTotal,
+      {
+        headers: ['Código', 'CNPJ/CPF', 'Fornecedor', 'Qtd. Itens', 'Total (R$)'],
+        rows: r1.gruposFornecedores.map((g) => [
+          g.terceiroCodigo,
+          g.terceiroDoc,
+          g.terceiroNome,
+          g.itens.length,
+          g.totalCentavos / 100,
+        ]),
+        totalRow: ['TOTAL GERAL', '', '', 4, r1.totalCentavos / 100],
+      },
+    );
+    const outWb = XLSX.read(xlsxBuf, { type: 'array' });
+    expect(outWb.SheetNames).toContain('Resumo por Fornecedor');
+
+    const pdfBuf = gerarRelatorioPdfBuffer(r1);
+    const headerAscii = new TextDecoder('ascii').decode(new Uint8Array(pdfBuf).slice(0, 5));
+    expect(headerAscii).toBe('%PDF-');
   });
 });
 

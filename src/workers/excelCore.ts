@@ -15,6 +15,8 @@ export interface RawDevolucaoRow {
   fatura: string;
   vencimentoRaw: string | number;
   valorParcelaRaw: string | number;
+  razaoSocial?: string;
+  cancelada?: boolean;
 }
 
 export type StatusPreviewDevolucao =
@@ -35,6 +37,7 @@ export interface PreviewGrupoDevolucao {
   chaveGrupo: string;
   codigoInformado: string;
   cnpjInformado: string;
+  razaoSocialInformada?: string;
   terceiroCodigo?: string;
   terceiroNome?: string;
   terceiroDoc?: string;
@@ -46,19 +49,121 @@ export interface PreviewGrupoDevolucao {
   mensagens: string[];
 }
 
-function matchHeaderKey(header: string): keyof Omit<RawDevolucaoRow, 'linhaPlanilha'> | null {
-  const norm = normalizeText(header);
-  if (norm.includes('CODIGO') && norm.includes('FORN')) return 'codigoFornecedor';
-  if (norm === 'CODIGO') return 'codigoFornecedor';
-  if (norm.includes('CNPJ') || norm.includes('CPF')) return 'cnpj';
-  if (norm.includes('DATA') && norm.includes('NF')) return 'dataNfRaw';
-  if (norm.includes('NUMERO') && norm.includes('NF')) return 'numeroNf';
-  if (norm === 'NF') return 'numeroNf';
-  if (norm.includes('VALOR') && norm.includes('NF')) return 'valorNfRaw';
-  if (norm.includes('FATURA') || norm.includes('PARCELA') && !norm.includes('VALOR')) return 'fatura';
-  if (norm.includes('VENCIMENTO')) return 'vencimentoRaw';
-  if (norm.includes('VALOR') && norm.includes('PARCELA')) return 'valorParcelaRaw';
+export interface ResumoFornecedorWorkbook {
+  headers: string[];
+  rows: Array<Array<string | number>>;
+  totalRow: Array<string | number>;
+}
+
+type MappedField =
+  | 'codigoFornecedor'
+  | 'cnpj'
+  | 'terceiroGenerico'
+  | 'dataNfRaw'
+  | 'numeroNf'
+  | 'valorNfRaw'
+  | 'fatura'
+  | 'vencimentoRaw'
+  | 'valorParcelaRaw'
+  | 'razaoSocial'
+  | 'cancelada';
+
+function matchHeaderWithPriority(
+  header: string,
+): { field: MappedField; priority: number } | null {
+  const norm = normalizeText(header).replace(/[._-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!norm) return null;
+
+  if (norm === 'TERCEIRO' || norm === 'FORNECEDOR') {
+    return { field: 'terceiroGenerico', priority: 2 };
+  }
+  if ((norm.includes('CODIGO') && norm.includes('FORN')) || norm === 'CODIGO') {
+    return { field: 'codigoFornecedor', priority: 2 };
+  }
+  if (norm === 'CNPJ' || norm === 'CPF' || norm === 'CNPJ CPF' || norm === 'CNPJ/CPF') {
+    return { field: 'cnpj', priority: 2 };
+  }
+  if (norm === 'RAZAO SOCIAL' || norm === 'NOME FORNECEDOR' || norm === 'NOME DO FORNECEDOR') {
+    return { field: 'razaoSocial', priority: 2 };
+  }
+  if (norm === 'CANCEL' || norm === 'CANCELADA' || norm === 'CANCELADO') {
+    return { field: 'cancelada', priority: 2 };
+  }
+  if (norm.includes('ESCRITUR')) {
+    return { field: 'dataNfRaw', priority: 3 };
+  }
+  if (norm === 'DATA NF' || norm === 'DATA DA NF') {
+    return { field: 'dataNfRaw', priority: 2 };
+  }
+  if (norm === 'DATA EMISSAO' || norm === 'DATA DE EMISSAO') {
+    return { field: 'dataNfRaw', priority: 1 };
+  }
+  if (
+    norm === 'NUMERO NOTA' ||
+    norm === 'NUMERO DA NOTA' ||
+    norm === 'NUMERO NF' ||
+    norm === 'NR NOTA' ||
+    norm === 'NF'
+  ) {
+    return { field: 'numeroNf', priority: 2 };
+  }
+  if (norm === 'VALOR CONTABIL' || norm === 'VLR CONTABIL') {
+    return { field: 'valorNfRaw', priority: 3 };
+  }
+  if (norm === 'VALOR NF' || norm === 'VALOR DA NF' || norm === 'VALOR NOTA') {
+    return { field: 'valorNfRaw', priority: 2 };
+  }
+  if ((norm.includes('FATURA') || norm.includes('PARCELA')) && !norm.includes('VALOR')) {
+    return { field: 'fatura', priority: 2 };
+  }
+  if (norm.includes('VENCIMENTO')) {
+    return { field: 'vencimentoRaw', priority: 2 };
+  }
+  if (norm.includes('VALOR') && norm.includes('PARCELA')) {
+    return { field: 'valorParcelaRaw', priority: 2 };
+  }
   return null;
+}
+
+function detectHeaderRow(aoa: Array<Array<string | number | undefined>>): {
+  headerIndex: number;
+  colMap: Map<number, MappedField>;
+} {
+  const maxScan = Math.min(25, aoa.length);
+  for (let rowIdx = 0; rowIdx < maxScan; rowIdx++) {
+    const row = aoa[rowIdx];
+    if (!row) continue;
+
+    const bestByField = new Map<MappedField, { colIdx: number; priority: number }>();
+    row.forEach((cell, colIdx) => {
+      const m = matchHeaderWithPriority(String(cell ?? ''));
+      if (!m) return;
+      const cur = bestByField.get(m.field);
+      if (!cur || m.priority > cur.priority) {
+        bestByField.set(m.field, { colIdx, priority: m.priority });
+      }
+    });
+
+    const hasNf = bestByField.has('numeroNf');
+    const hasValor = bestByField.has('valorNfRaw');
+    const hasData = bestByField.has('dataNfRaw');
+    const hasTerc =
+      bestByField.has('terceiroGenerico') ||
+      bestByField.has('codigoFornecedor') ||
+      bestByField.has('cnpj');
+
+    if (hasNf && hasValor && (hasData || hasTerc)) {
+      const colMap = new Map<number, MappedField>();
+      for (const [field, info] of bestByField.entries()) {
+        colMap.set(info.colIdx, field);
+      }
+      return { headerIndex: rowIdx, colMap };
+    }
+  }
+
+  throw new Error(
+    'Cabeçalhos não reconhecidos. Envie a planilha do sistema (Número Nota, Dt.Escritur., Valor Contábil, Terceiro) ou use a planilha modelo.',
+  );
 }
 
 export function parseDevolucoesWorkbook(buffer: ArrayBuffer): RawDevolucaoRow[] {
@@ -78,21 +183,10 @@ export function parseDevolucoesWorkbook(buffer: ArrayBuffer): RawDevolucaoRow[] 
     throw new Error('Planilha vazia ou sem linhas de dados.');
   }
 
-  const headerRow = aoa[0];
-  const colMap = new Map<number, keyof Omit<RawDevolucaoRow, 'linhaPlanilha'>>();
-  headerRow.forEach((cell, idx) => {
-    const mapped = matchHeaderKey(String(cell ?? ''));
-    if (mapped) colMap.set(idx, mapped);
-  });
-
-  if (!colMap.size || ![...colMap.values()].includes('numeroNf')) {
-    throw new Error(
-      'Cabeçalhos não reconhecidos. Use o modelo: Código fornecedor | CNPJ | Data NF | Número NF | Valor NF | Fatura | Vencimento | Valor parcela.',
-    );
-  }
+  const { headerIndex, colMap } = detectHeaderRow(aoa);
 
   const rows: RawDevolucaoRow[] = [];
-  for (let i = 1; i < aoa.length; i++) {
+  for (let i = headerIndex + 1; i < aoa.length; i++) {
     const line = aoa[i];
     if (!line || line.every((c) => String(c ?? '').trim() === '')) continue;
 
@@ -110,12 +204,34 @@ export function parseDevolucoesWorkbook(buffer: ArrayBuffer): RawDevolucaoRow[] 
 
     for (const [colIdx, field] of colMap.entries()) {
       const val = line[colIdx];
-      if (field === 'codigoFornecedor' || field === 'cnpj' || field === 'numeroNf' || field === 'fatura') {
-        record[field] = String(val ?? '').trim();
+      const strVal = String(val ?? '').trim();
+
+      if (field === 'terceiroGenerico') {
+        const digits = onlyDigits(strVal);
+        if (digits.length >= 11) {
+          if (!record.cnpj) record.cnpj = strVal;
+        } else if (strVal && !record.codigoFornecedor) {
+          record.codigoFornecedor = strVal;
+        }
+      } else if (field === 'razaoSocial') {
+        record.razaoSocial = strVal;
+      } else if (field === 'cancelada') {
+        const normCancel = normalizeText(strVal);
+        record.cancelada = normCancel === 'SIM' || normCancel === 'S';
+      } else if (
+        field === 'codigoFornecedor' ||
+        field === 'cnpj' ||
+        field === 'numeroNf' ||
+        field === 'fatura'
+      ) {
+        record[field] = strVal;
       } else {
         record[field] = val ?? '';
       }
     }
+
+    // Ignora eventuais linhas de totalização no fim da planilha do ERP
+    if (!record.numeroNf && !record.codigoFornecedor && !record.cnpj) continue;
     rows.push(record);
   }
 
@@ -143,44 +259,60 @@ export async function validarGruposDevolucoes(
     const first = groupRows[0];
     const mensagens: string[] = [];
 
+    if (groupRows.some((r) => r.cancelada)) {
+      mensagens.push('Nota marcada como cancelada na planilha (Cancel = SIM).');
+    }
+
     const terceiro = await buscarTerceiroPorCodigoOuDoc(
       first.codigoFornecedor,
       first.cnpj,
     );
 
     const dataEmissao = parseDateToISO(first.dataNfRaw);
-    if (!dataEmissao) mensagens.push('Data da NF inválida.');
+    if (!dataEmissao) mensagens.push('Data da NF / escrituração inválida.');
 
     let valorTotalCentavos = 0;
     try {
       valorTotalCentavos = parseMoneyToCents(first.valorNfRaw);
-      if (valorTotalCentavos <= 0) mensagens.push('Valor da NF deve ser maior que zero.');
+      if (valorTotalCentavos <= 0) mensagens.push('Valor contábil / NF deve ser maior que zero.');
     } catch {
-      mensagens.push('Valor da NF inválido.');
+      mensagens.push('Valor contábil / NF inválido.');
     }
 
     if (!first.numeroNf) mensagens.push('Número da NF vazio.');
 
     const parcelas: PreviewParcelaDevolucao[] = [];
-    for (const row of groupRows) {
-      const vencimento = parseDateToISO(row.vencimentoRaw);
+    const padQtd = String(groupRows.length).padStart(3, '0');
+
+    for (let idx = 0; idx < groupRows.length; idx++) {
+      const row = groupRows[idx];
+      const hasVencCol = String(row.vencimentoRaw ?? '').trim() !== '';
+      const hasValParcelaCol = String(row.valorParcelaRaw ?? '').trim() !== '';
+
+      const vencimento = hasVencCol
+        ? parseDateToISO(row.vencimentoRaw)
+        : dataEmissao;
+
       let valorParcela = 0;
       let erroParcela: string | undefined;
 
       if (!vencimento) erroParcela = 'Vencimento inválido';
+
       try {
-        valorParcela = parseMoneyToCents(row.valorParcelaRaw);
-        if (valorParcela <= 0) erroParcela = 'Valor da parcela deve ser > 0';
+        const rawVal = hasValParcelaCol ? row.valorParcelaRaw : row.valorNfRaw;
+        valorParcela = parseMoneyToCents(rawVal);
+        if (valorParcela <= 0) erroParcela = erroParcela ?? 'Valor da parcela deve ser > 0';
       } catch {
-        erroParcela = 'Valor da parcela inválido';
+        erroParcela = erroParcela ?? 'Valor da parcela inválido';
       }
 
-      if (!row.fatura) erroParcela = erroParcela ?? 'Fatura vazia';
+      const numeroFatura =
+        row.fatura || `${String(idx + 1).padStart(3, '0')}/${padQtd}`;
       if (erroParcela) mensagens.push(`Linha ${row.linhaPlanilha}: ${erroParcela}`);
 
       parcelas.push({
         linhaPlanilha: row.linhaPlanilha,
-        numeroFatura: row.fatura || '001/001',
+        numeroFatura,
         vencimento,
         valorCentavos: valorParcela,
         erro: erroParcela,
@@ -229,6 +361,7 @@ export async function validarGruposDevolucoes(
       chaveGrupo,
       codigoInformado: first.codigoFornecedor,
       cnpjInformado: first.cnpj,
+      razaoSocialInformada: first.razaoSocial || undefined,
       terceiroCodigo: terceiro?.codigo,
       terceiroNome: terceiro?.razaoSocial,
       terceiroDoc: terceiro?.documentoOriginal,
@@ -278,12 +411,11 @@ export function buildModeloDevolucoesWorkbook(): ArrayBuffer {
   return XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
 }
 
-export function buildRelatorioWorkbook(
-  tituloAba: string,
+function buildStyledSheet(
   headers: string[],
   rows: Array<Array<string | number>>,
   totalRow?: Array<string | number>,
-): ArrayBuffer {
+): XLSX.WorkSheet {
   const aoa: Array<Array<string | number>> = [headers, ...rows];
   if (totalRow) aoa.push(totalRow);
 
@@ -310,9 +442,35 @@ export function buildRelatorioWorkbook(
     return { wch: Math.min(Math.max(maxLen + 3, 12), 45) };
   });
 
-  const safeSheetName = tituloAba.slice(0, 31).replace(/[\\/?*[\]]/g, '_');
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
-  return XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+  return ws;
 }
 
+export function buildRelatorioWorkbook(
+  tituloAba: string,
+  headers: string[],
+  rows: Array<Array<string | number>>,
+  totalRow?: Array<string | number>,
+  resumoFornecedores?: ResumoFornecedorWorkbook,
+): ArrayBuffer {
+  const safeSheetName = tituloAba.slice(0, 31).replace(/[\\/?*[\]]/g, '_');
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(
+    wb,
+    buildStyledSheet(headers, rows, totalRow),
+    safeSheetName,
+  );
+
+  if (resumoFornecedores) {
+    XLSX.utils.book_append_sheet(
+      wb,
+      buildStyledSheet(
+        resumoFornecedores.headers,
+        resumoFornecedores.rows,
+        resumoFornecedores.totalRow,
+      ),
+      'Resumo por Fornecedor',
+    );
+  }
+
+  return XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+}

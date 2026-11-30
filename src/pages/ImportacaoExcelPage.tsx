@@ -133,7 +133,7 @@ export function ImportacaoExcelPage({
   const abrirCadastroFornecedor = (g: PreviewGrupoDevolucao) => {
     setCadastroModal(g);
     setCadCodigo(g.codigoInformado);
-    setCadRazao('');
+    setCadRazao(g.razaoSocialInformada ?? '');
     setCadDoc(g.cnpjInformado);
     setModalErro(null);
   };
@@ -283,10 +283,10 @@ export function ImportacaoExcelPage({
           <div className="flex items-end">
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">
               <Upload className="h-4 w-4" />
-              {loadingParse ? 'Analisando planilha...' : '2. Selecionar arquivo .xlsx'}
+              {loadingParse ? 'Analisando planilha...' : '2. Selecionar planilha (.xls / .xlsx)'}
               <input
                 type="file"
-                accept=".xlsx,.xls"
+                accept=".xlsx,.xls,.XLS,.XLSX"
                 className="hidden"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -299,14 +299,11 @@ export function ImportacaoExcelPage({
         </div>
 
         <p className="text-xs text-slate-500">
-          Colunas esperadas: <code className="rounded bg-slate-100 px-1">Código fornecedor</code> |{' '}
-          <code className="rounded bg-slate-100 px-1">CNPJ</code> |{' '}
-          <code className="rounded bg-slate-100 px-1">Data NF</code> |{' '}
-          <code className="rounded bg-slate-100 px-1">Número NF</code> |{' '}
-          <code className="rounded bg-slate-100 px-1">Valor NF</code> |{' '}
-          <code className="rounded bg-slate-100 px-1">Fatura</code> |{' '}
-          <code className="rounded bg-slate-100 px-1">Vencimento</code> |{' '}
-          <code className="rounded bg-slate-100 px-1">Valor parcela</code>
+          Aceita planilhas exportadas do sistema (extrai apenas{' '}
+          <code className="rounded bg-slate-100 px-1">Número Nota</code>,{' '}
+          <code className="rounded bg-slate-100 px-1">Dt.Escritur.</code>,{' '}
+          <code className="rounded bg-slate-100 px-1">Valor Contábil</code> e{' '}
+          <code className="rounded bg-slate-100 px-1">Terceiro</code>, ignorando as demais colunas) ou a planilha modelo de 8 colunas.
         </p>
       </div>
 

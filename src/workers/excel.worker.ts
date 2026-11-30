@@ -3,6 +3,7 @@ import {
   buildRelatorioWorkbook,
   parseDevolucoesWorkbook,
   validarGruposDevolucoes,
+  type ResumoFornecedorWorkbook,
 } from './excelCore';
 
 export type ExcelWorkerRequest =
@@ -15,6 +16,7 @@ export type ExcelWorkerRequest =
       headers: string[];
       rows: Array<Array<string | number>>;
       totalRow?: Array<string | number>;
+      resumoFornecedores?: ResumoFornecedorWorkbook;
     };
 
 export type ExcelWorkerResponse =
@@ -50,6 +52,7 @@ self.onmessage = async (event: MessageEvent<ExcelWorkerRequest>) => {
         req.headers,
         req.rows,
         req.totalRow,
+        req.resumoFornecedores,
       );
       self.postMessage(
         { id: req.id, ok: true, data: buffer } satisfies ExcelWorkerResponse,
@@ -64,4 +67,3 @@ self.onmessage = async (event: MessageEvent<ExcelWorkerRequest>) => {
     } satisfies ExcelWorkerResponse);
   }
 };
-
