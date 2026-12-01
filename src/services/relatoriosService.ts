@@ -338,7 +338,7 @@ export async function gerarRelatorio(
         terceiroNome: t?.terceiroNomeSnapshot || '',
         sortKey: `${b.dataOperacao}::${t?.numeroNf || ''}::${p?.ordem || 0}`,
         item: {
-          codigoCtb: '',
+          codigoCtb: b.bancoAcesso || '',
           nFatura: formatNFatura(t?.numeroNf || '', p?.numeroFatura || ''),
           esp: 'NF',
           entrada: t ? formatDateBR(t.dataEmissao) : '',
@@ -355,6 +355,9 @@ export async function gerarRelatorio(
             t?.numeroNf || '',
             p?.numeroFatura || '',
             formatDateBR(b.dataOperacao),
+            b.bancoAcesso
+              ? `${b.bancoAcesso}${b.bancoNomeSnapshot ? ` — ${b.bancoNomeSnapshot}` : ''}`
+              : '',
             centsToExcelNum(b.valorCentavos),
             b.tipoOperacao,
             b.observacao || '',
@@ -373,6 +376,7 @@ export async function gerarRelatorio(
           '',
           g.terceiroCodigo,
           `Subtotal — ${g.terceiroNome}`,
+          '',
           '',
           '',
           '',
@@ -406,6 +410,7 @@ export async function gerarRelatorio(
         'NF',
         'Fatura',
         'Data Operação',
+        'Banco',
         'Valor Baixado (R$)',
         'Tipo',
         'Observação',
@@ -413,7 +418,7 @@ export async function gerarRelatorio(
       linhas: linhasAgrupadas,
       gruposFornecedores,
       totalCentavos,
-      linhaTotal: ['TOTAL GERAL', '', '', '', '', '', centsToExcelNum(totalCentavos), '', ''],
+      linhaTotal: ['TOTAL GERAL', '', '', '', '', '', '', centsToExcelNum(totalCentavos), '', ''],
     };
   }
 

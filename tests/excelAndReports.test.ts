@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx';
 import { db } from '../src/db/database';
 import { criarEmpresa } from '../src/services/empresasService';
 import { salvarTerceiroManual } from '../src/services/terceirosService';
+import { salvarBancoManual } from '../src/services/bancosService';
 import { criarTituloComParcelas } from '../src/services/titulosService';
 import { registrarBaixa } from '../src/services/baixasService';
 import {
@@ -288,6 +289,44 @@ describe('excelCore and relatoriosService', () => {
     const pdfBuf = gerarRelatorioPdfBuffer(r1);
     const headerAscii = new TextDecoder('ascii').decode(new Uint8Array(pdfBuf).slice(0, 5));
     expect(headerAscii).toBe('%PDF-');
+  });
+
+  it('includes Banco column and codigoCtb in R3_PAGAS/R4_RECEBIDAS with consistent column counts', async () => {
+    await salvarBancoManual({ acesso: '11040', nomeConta: 'BTG Pactual' });
+    const t = await criarTituloComParcelas({
+      empresaId: desingId,
+      tipo: 'PAGAR',
+      terceiroCodigo: '001234',
+      dataEmissao: '2026-11-01',
+      numeroNf: '810',
+      valorTotalCentavos: 300000,
+      parcelas: [{ numeroFatura: '001/001', vencimento: '2026-12-01', valorCentavos: 300000 }],
+    });
+
+    await registrarBaixa({
+      parcelaId: t.parcelas[0].id,
+      dataOperacao: '2026-11-10',
+      valorCentavos: 100000,
+      bancoAcesso: '11040',
+    });
+    await registrarBaixa({
+      parcelaId: t.parcelas[0].id,
+      dataOperacao: '2026-11-12',
+      valorCentavos: 50000,
+    });
+
+    const r3 = await gerarRelatorio('R3_PAGAS', { empresaId: desingId });
+    const bancoIdx = r3.colunas.indexOf('Banco');
+    expect(bancoIdx).toBeGreaterThan(-1);
+    expect(r3.linhaTotal).toHaveLength(r3.colunas.length);
+    for (const l of r3.linhas) {
+      expect(l.celulas).toHaveLength(r3.colunas.length);
+    }
+
+    const detailRows = r3.linhas.filter((l) => !l.isSubtotal);
+    expect(detailRows[0].celulas[bancoIdx]).toBe('11040 — BTG Pactual');
+    expect(detailRows[1].celulas[bancoIdx]).toBe('');
+    expect(r3.gruposFornecedores[0].itens.map((i) => i.codigoCtb)).toEqual(['11040', '']);
   });
 });
 

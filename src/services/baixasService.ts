@@ -6,6 +6,7 @@ export interface RegistrarBaixaInput {
   dataOperacao: string;
   valorCentavos: number;
   tipoOperacao?: Extract<TipoOperacaoBaixa, 'BAIXA' | 'AJUSTE'>;
+  bancoAcesso?: string;
   observacao?: string;
 }
 
@@ -56,7 +57,9 @@ export async function registrarBaixa(input: RegistrarBaixaInput): Promise<Parcel
     );
   }
 
-  return db.transaction('rw', [db.parcelas, db.baixas], async () => {
+  const bancoAcessoInput = input.bancoAcesso?.trim() || undefined;
+
+  return db.transaction('rw', [db.parcelas, db.baixas, db.bancos], async () => {
     const parcela = await db.parcelas.get(input.parcelaId);
     if (!parcela) throw new Error('Parcela não encontrada.');
     if (parcela.status === 'CANCELADA') {
@@ -66,6 +69,17 @@ export async function registrarBaixa(input: RegistrarBaixaInput): Promise<Parcel
       throw new Error(
         `Valor informado excede o saldo em aberto (${(parcela.saldoCentavos / 100).toFixed(2)}). Utilize Ajuste Controlado se necessário.`,
       );
+    }
+
+    let bancoAcesso: string | undefined;
+    let bancoNomeSnapshot: string | undefined;
+    if (bancoAcessoInput) {
+      const banco = await db.bancos.get(bancoAcessoInput);
+      if (!banco) {
+        throw new Error('Banco selecionado não encontrado no cadastro.');
+      }
+      bancoAcesso = banco.acesso;
+      bancoNomeSnapshot = banco.nomeConta;
     }
 
     const baixa: Baixa = {
@@ -78,6 +92,8 @@ export async function registrarBaixa(input: RegistrarBaixaInput): Promise<Parcel
       valorCentavos: input.valorCentavos,
       tipoOperacao: tipoOp,
       estornada: 0,
+      bancoAcesso,
+      bancoNomeSnapshot,
       observacao: obs,
       criadoEm: new Date().toISOString(),
     };
@@ -121,6 +137,8 @@ export async function estornarBaixa(
       tipoOperacao: 'ESTORNO',
       referenciaBaixaId: original.id,
       estornada: 0,
+      bancoAcesso: original.bancoAcesso,
+      bancoNomeSnapshot: original.bancoNomeSnapshot,
       observacao: obs,
       criadoEm: new Date().toISOString(),
     });

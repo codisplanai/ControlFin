@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { db } from '../src/db/database';
 import { criarEmpresa } from '../src/services/empresasService';
 import { salvarTerceiroManual } from '../src/services/terceirosService';
+import { alternarAtivoBanco, salvarBancoManual } from '../src/services/bancosService';
 import {
   criarTituloComParcelas,
   atualizarTituloComParcelas,
@@ -215,5 +216,58 @@ describe('titulosService e baixasService', () => {
     await cancelarTitulo(titulo.id, 'Nota cancelada pelo fornecedor');
     expect((await db.titulos.get(titulo.id))?.status).toBe('CANCELADO');
     expect((await db.parcelas.get(parcelaId))?.status).toBe('CANCELADA');
+  });
+
+  it('links optional banco snapshot on baixa, rejects unknown banco and preserves snapshot on estorno even after banco is inactivated', async () => {
+    await salvarBancoManual({ acesso: '11040', nomeConta: 'BTG Pactual' });
+    const { parcelas } = await criarTituloComParcelas({
+      empresaId: desingId,
+      tipo: 'PAGAR',
+      terceiroCodigo: '001234',
+      dataEmissao: '2026-11-10',
+      numeroNf: '7777',
+      valorTotalCentavos: 400000,
+      parcelas: [{ numeroFatura: '001/001', vencimento: '2026-12-10', valorCentavos: 400000 }],
+    });
+    const parcelaId = parcelas[0].id;
+
+    await expect(
+      registrarBaixa({
+        parcelaId,
+        dataOperacao: '2026-11-15',
+        valorCentavos: 100000,
+        bancoAcesso: '99999',
+      }),
+    ).rejects.toThrow(/banco.*não encontrado/i);
+
+    await registrarBaixa({
+      parcelaId,
+      dataOperacao: '2026-11-15',
+      valorCentavos: 150000,
+      bancoAcesso: '11040',
+    });
+
+    const hist1 = await listarHistoricoParcela(parcelaId);
+    expect(hist1).toHaveLength(1);
+    expect(hist1[0].bancoAcesso).toBe('11040');
+    expect(hist1[0].bancoNomeSnapshot).toBe('BTG Pactual');
+
+    await alternarAtivoBanco('11040');
+    await estornarBaixa(hist1[0].id, '2026-11-16', 'Banco incorreto');
+
+    await registrarBaixa({
+      parcelaId,
+      dataOperacao: '2026-11-17',
+      valorCentavos: 100000,
+    });
+
+    const hist2 = await listarHistoricoParcela(parcelaId);
+    const estorno = hist2.find((b) => b.tipoOperacao === 'ESTORNO')!;
+    const semBanco = hist2.find((b) => b.tipoOperacao === 'BAIXA' && b.estornada === 0)!;
+
+    expect(estorno.bancoAcesso).toBe('11040');
+    expect(estorno.bancoNomeSnapshot).toBe('BTG Pactual');
+    expect(semBanco.bancoAcesso).toBeUndefined();
+    expect(semBanco.bancoNomeSnapshot).toBeUndefined();
   });
 });
