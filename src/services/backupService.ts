@@ -1,6 +1,7 @@
 import { db } from '../db/database';
 import type {
   Baixa,
+  Banco,
   Empresa,
   MetaEntry,
   Parcela,
@@ -13,6 +14,7 @@ export type ModoBackup = 'COMPLETO' | 'RAPIDO';
 export interface BackupData {
   empresas: Empresa[];
   terceiros: Terceiro[];
+  bancos?: Banco[];
   titulos: Titulo[];
   parcelas: Parcela[];
   baixas: Baixa[];
@@ -31,6 +33,7 @@ export interface BackupPayload {
 export interface BackupResumo {
   empresas: number;
   terceiros: number;
+  bancos: number;
   titulos: number;
   parcelas: number;
   baixas: number;
@@ -61,8 +64,9 @@ async function coletarDados(
   onProgress?: (pct: number) => void,
 ): Promise<BackupData> {
   onProgress?.(10);
-  const [empresas, titulos, parcelas, baixas, metaRaw] = await Promise.all([
+  const [empresas, bancos, titulos, parcelas, baixas, metaRaw] = await Promise.all([
     db.empresas.toArray(),
+    db.bancos.toArray(),
     db.titulos.toArray(),
     db.parcelas.toArray(),
     db.baixas.toArray(),
@@ -104,7 +108,7 @@ async function coletarDados(
     onProgress?.(80);
   }
 
-  return { empresas, terceiros, titulos, parcelas, baixas, meta };
+  return { empresas, terceiros, bancos, titulos, parcelas, baixas, meta };
 }
 
 export async function exportarBackupJson(
@@ -144,6 +148,7 @@ export async function exportarBackupJson(
     resumo: {
       empresas: data.empresas.length,
       terceiros: data.terceiros.length,
+      bancos: data.bancos?.length ?? 0,
       titulos: data.titulos.length,
       parcelas: data.parcelas.length,
       baixas: data.baixas.length,
@@ -174,6 +179,7 @@ export async function validarArquivoBackup(
   if (
     !Array.isArray(d.empresas) ||
     !Array.isArray(d.terceiros) ||
+    (d.bancos !== undefined && !Array.isArray(d.bancos)) ||
     !Array.isArray(d.titulos) ||
     !Array.isArray(d.parcelas) ||
     !Array.isArray(d.baixas) ||
@@ -203,11 +209,11 @@ export async function restaurarBackup(
     data: snapshotAntes,
   };
 
-  const { empresas, terceiros, titulos, parcelas, baixas, meta } = payload.data;
+  const { empresas, terceiros, bancos, titulos, parcelas, baixas, meta } = payload.data;
 
   await db.transaction(
     'rw',
-    [db.empresas, db.terceiros, db.titulos, db.parcelas, db.baixas, db.meta],
+    [db.empresas, db.terceiros, db.bancos, db.titulos, db.parcelas, db.baixas, db.meta],
     async () => {
       await db.empresas.clear();
       await db.titulos.clear();
@@ -217,10 +223,16 @@ export async function restaurarBackup(
       if (payload.modo === 'COMPLETO') {
         await db.terceiros.clear();
       }
+      if (Array.isArray(bancos)) {
+        await db.bancos.clear();
+      }
 
       if (empresas.length) await db.empresas.bulkPut(empresas);
       for (let i = 0; i < terceiros.length; i += 2000) {
         await db.terceiros.bulkPut(terceiros.slice(i, i + 2000));
+      }
+      if (Array.isArray(bancos) && bancos.length) {
+        await db.bancos.bulkPut(bancos);
       }
       if (titulos.length) await db.titulos.bulkPut(titulos);
       if (parcelas.length) await db.parcelas.bulkPut(parcelas);
@@ -234,6 +246,7 @@ export async function restaurarBackup(
   return {
     empresas: empresas.length,
     terceiros: terceiros.length,
+    bancos: Array.isArray(bancos) ? bancos.length : 0,
     titulos: titulos.length,
     parcelas: parcelas.length,
     baixas: baixas.length,
@@ -251,18 +264,22 @@ export async function reverterPontoRestauracao(): Promise<boolean> {
   const val = entry?.valor as { criadoEm?: string; data?: BackupData } | undefined;
   if (!val?.data) return false;
 
-  const { empresas, terceiros, titulos, parcelas, baixas, meta } = val.data;
+  const { empresas, terceiros, bancos, titulos, parcelas, baixas, meta } = val.data;
   await db.transaction(
     'rw',
-    [db.empresas, db.terceiros, db.titulos, db.parcelas, db.baixas, db.meta],
+    [db.empresas, db.terceiros, db.bancos, db.titulos, db.parcelas, db.baixas, db.meta],
     async () => {
       await db.empresas.clear();
       await db.titulos.clear();
       await db.parcelas.clear();
       await db.baixas.clear();
       await db.meta.clear();
+      if (Array.isArray(bancos)) {
+        await db.bancos.clear();
+      }
       if (empresas.length) await db.empresas.bulkPut(empresas);
       if (terceiros.length) await db.terceiros.bulkPut(terceiros);
+      if (Array.isArray(bancos) && bancos.length) await db.bancos.bulkPut(bancos);
       if (titulos.length) await db.titulos.bulkPut(titulos);
       if (parcelas.length) await db.parcelas.bulkPut(parcelas);
       if (baixas.length) await db.baixas.bulkPut(baixas);

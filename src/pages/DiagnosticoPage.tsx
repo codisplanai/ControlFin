@@ -11,14 +11,15 @@ export function DiagnosticoPage() {
   const [healthOk, setHealthOk] = useState<boolean | null>(null);
 
   const counts = useLiveQuery(async () => {
-    const [empresas, terceiros, titulos, parcelas, baixas] = await Promise.all([
+    const [empresas, terceiros, bancos, titulos, parcelas, baixas] = await Promise.all([
       db.empresas.count(),
       db.terceiros.count(),
+      db.bancos.count(),
       db.titulos.count(),
       db.parcelas.count(),
       db.baixas.count(),
     ]);
-    return { empresas, terceiros, titulos, parcelas, baixas };
+    return { empresas, terceiros, bancos, titulos, parcelas, baixas };
   }, []);
 
   const logs = useLiveQuery(() => listarLogsSistema(100), [], []);
@@ -165,9 +166,10 @@ export function DiagnosticoPage() {
           <h2 className="mb-4 text-sm font-medium text-ink">
             Registros armazenados localmente
           </h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             <Stat label="Empresas" val={counts.empresas} />
             <Stat label="Terceiros" val={counts.terceiros} />
+            <Stat label="Bancos" val={counts.bancos} />
             <Stat label="Títulos / NFs" val={counts.titulos} />
             <Stat label="Parcelas" val={counts.parcelas} />
             <Stat label="Baixas / Estornos" val={counts.baixas} />

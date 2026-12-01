@@ -74,7 +74,7 @@ export function BackupPage() {
       a.click();
       URL.revokeObjectURL(url);
       setMensagem(
-        `Backup ${modo} exportado (${res.filename}). Checksum SHA-256: ${res.checksumSha256.slice(0, 16)} — Empresas: ${res.resumo.empresas}, Terceiros: ${res.resumo.terceiros}, Títulos: ${res.resumo.titulos}, Baixas: ${res.resumo.baixas}`,
+        `Backup ${modo} exportado (${res.filename}). Checksum SHA-256: ${res.checksumSha256.slice(0, 16)} — Empresas: ${res.resumo.empresas}, Terceiros: ${res.resumo.terceiros}, Bancos: ${res.resumo.bancos}, Títulos: ${res.resumo.titulos}, Baixas: ${res.resumo.baixas}`,
       );
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Erro ao gerar backup');
@@ -114,7 +114,7 @@ export function BackupPage() {
       setConfirmRestoreOpen(false);
       setPayloadValidado(null);
       setMensagem(
-        `Backup restaurado: ${resumo.empresas} empresa(s), ${resumo.terceiros} terceiro(s), ${resumo.titulos} título(s), ${resumo.parcelas} parcela(s), ${resumo.baixas} baixa(s). Ponto de restauração automático criado.`,
+        `Backup restaurado: ${resumo.empresas} empresa(s), ${resumo.terceiros} terceiro(s), ${resumo.bancos} banco(s), ${resumo.titulos} título(s), ${resumo.parcelas} parcela(s), ${resumo.baixas} baixa(s). Ponto de restauração automático criado.`,
       );
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Falha ao restaurar backup');
@@ -173,7 +173,7 @@ export function BackupPage() {
         <div className="surface-card space-y-4 p-6">
           <h2 className="text-sm font-medium text-ink">Exportar backup</h2>
           <p className="text-xs leading-relaxed text-ink-2">
-            O backup completo inclui toda a base de terceiros do PDF. O backup rápido exporta empresas, movimentos, baixas e apenas os terceiros utilizados ou manuais.
+            O backup completo inclui toda a base de terceiros do PDF e bancos. O backup rápido exporta empresas, bancos, movimentos, baixas e apenas os terceiros utilizados ou manuais.
           </p>
 
           {exportando && (
@@ -263,7 +263,7 @@ export function BackupPage() {
         confirmLabel="Restaurar agora"
         message={
           payloadValidado
-            ? `Arquivo íntegro (SHA-256 validado, modo ${payloadValidado.modo}).\nEmpresas: ${payloadValidado.data.empresas.length} | Terceiros: ${payloadValidado.data.terceiros.length} | Títulos: ${payloadValidado.data.titulos.length} | Baixas: ${payloadValidado.data.baixas.length}.\nUm ponto de restauração automático será salvo antes de substituir os dados atuais.`
+            ? `Arquivo íntegro (SHA-256 validado, modo ${payloadValidado.modo}).\nEmpresas: ${payloadValidado.data.empresas.length} | Terceiros: ${payloadValidado.data.terceiros.length} | Bancos: ${payloadValidado.data.bancos?.length ?? 0} | Títulos: ${payloadValidado.data.titulos.length} | Baixas: ${payloadValidado.data.baixas.length}.\nUm ponto de restauração automático será salvo antes de substituir os dados atuais.`
             : ''
         }
         onConfirm={confirmarRestauracao}
