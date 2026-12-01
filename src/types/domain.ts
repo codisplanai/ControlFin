@@ -3,6 +3,7 @@ export type StatusTitulo = 'ATIVO' | 'CANCELADO';
 export type StatusParcela = 'ABERTA' | 'PARCIAL' | 'QUITADA' | 'CANCELADA';
 export type TipoOperacaoBaixa = 'BAIXA' | 'ESTORNO' | 'AJUSTE';
 export type OrigemTerceiro = 'PDF' | 'MANUAL' | 'EXCEL';
+export type OrigemBanco = 'PROSOFT' | 'MANUAL';
 export type OrigemTitulo = 'MANUAL' | 'EXCEL';
 export type NivelLog = 'INFO' | 'WARN' | 'ERROR';
 
@@ -26,6 +27,18 @@ export interface Terceiro {
   telefone?: string;
   observacoes?: string;
   origem: OrigemTerceiro;
+  criadoEm: string;
+  atualizadoEm: string;
+}
+
+export interface Banco {
+  acesso: string;
+  nomeConta: string;
+  nomeNormalizado: string;
+  tokens: string[];
+  ativo: 0 | 1;
+  observacoes?: string;
+  origem: OrigemBanco;
   criadoEm: string;
   atualizadoEm: string;
 }
@@ -78,6 +91,8 @@ export interface Baixa {
   tipoOperacao: TipoOperacaoBaixa;
   referenciaBaixaId?: string;
   estornada: 0 | 1;
+  bancoAcesso?: string;
+  bancoNomeSnapshot?: string;
   observacao?: string;
   criadoEm: string;
 }

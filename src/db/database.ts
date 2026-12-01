@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type {
   Baixa,
+  Banco,
   Empresa,
   LogSistema,
   MetaEntry,
@@ -12,6 +13,7 @@ import type {
 export class ControlFinDB extends Dexie {
   empresas!: EntityTable<Empresa, 'id'>;
   terceiros!: EntityTable<Terceiro, 'codigo'>;
+  bancos!: EntityTable<Banco, 'acesso'>;
   titulos!: EntityTable<Titulo, 'id'>;
   parcelas!: EntityTable<Parcela, 'id'>;
   baixas!: EntityTable<Baixa, 'id'>;
@@ -23,6 +25,19 @@ export class ControlFinDB extends Dexie {
     this.version(1).stores({
       empresas: 'id, &codigo, razaoSocial, ativo',
       terceiros: 'codigo, documentoLimpo, nomeNormalizado, *tokens, origem',
+      titulos:
+        'id, empresaId, [empresaId+tipo], [empresaId+tipo+terceiroCodigo+numeroNf], terceiroCodigo, status',
+      parcelas:
+        'id, tituloId, empresaId, [empresaId+tipo], [empresaId+tipo+status], [empresaId+vencimento], [empresaId+terceiroCodigo], status',
+      baixas:
+        'id, parcelaId, tituloId, empresaId, [empresaId+tipo+dataOperacao], dataOperacao',
+      logs_sistema: '++id, nivel, modulo, criadoEm',
+      meta: 'chave',
+    });
+    this.version(2).stores({
+      empresas: 'id, &codigo, razaoSocial, ativo',
+      terceiros: 'codigo, documentoLimpo, nomeNormalizado, *tokens, origem',
+      bancos: 'acesso, nomeNormalizado, *tokens, ativo, origem',
       titulos:
         'id, empresaId, [empresaId+tipo], [empresaId+tipo+terceiroCodigo+numeroNf], terceiroCodigo, status',
       parcelas:
