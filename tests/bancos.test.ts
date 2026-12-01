@@ -70,6 +70,37 @@ describe('bancosProsoftParser', () => {
       /Acesso.*Nome da conta/i,
     );
   });
+
+  it('handles semicolon CSV with title banner, header alias priority, and mid-field quotes', () => {
+    const withBanner = [
+      'Empresa: 001 - ACME, LTDA',
+      'Acesso;Nome da conta',
+      '11040;Conta 3" Especial',
+      '12421;Banco Asaás',
+    ].join('\r\n');
+    const bannerRes = parsePlanilhaBancosProsoft(
+      new TextEncoder().encode(withBanner).buffer,
+      'prosoft-banner.csv',
+    );
+    expect(bannerRes.registros).toEqual([
+      { acesso: '11040', nomeConta: 'Conta 3" Especial' },
+      { acesso: '12421', nomeConta: 'Banco Asaás' },
+    ]);
+
+    const multiCol = [
+      'Conta,Código,Acesso,Nome da conta',
+      '1.1.01.02.0001,001,11040,BTG Pactual',
+      '1.1.01.02.0002,002,11836,Banco Itaú S/A',
+    ].join('\n');
+    const prioRes = parsePlanilhaBancosProsoft(
+      new TextEncoder().encode(multiCol).buffer,
+      'plano-contas.csv',
+    );
+    expect(prioRes.registros).toEqual([
+      { acesso: '11040', nomeConta: 'BTG Pactual' },
+      { acesso: '11836', nomeConta: 'Banco Itaú S/A' },
+    ]);
+  });
 });
 
 describe('bancosService', () => {
@@ -162,5 +193,27 @@ describe('bancosService', () => {
     expect(pagAtivos.total).toBe(1);
     const pagTodos = await listarBancosPaginado(1, 10, '', true);
     expect(pagTodos.total).toBe(2);
+  });
+
+  it('finds banks by 2-char tokens, stopwords, 5th+ word, punctuation and across >100 Banco rows', async () => {
+    const bulk = Array.from({ length: 110 }, (_, idx) => ({
+      acesso: String(20000 + idx),
+      nomeConta: `Banco Generico ${idx + 1}`,
+    }));
+    bulk.push(
+      { acesso: '12641', nomeConta: 'Banco do Brasil-CDL' },
+      { acesso: '12444', nomeConta: 'Banco XP Investimentos' },
+      { acesso: '12644', nomeConta: 'Banco C6' },
+      { acesso: '11888', nomeConta: 'Banco Bradesco S/A - Ag 1234 - Conta Caução' },
+      { acesso: '11836', nomeConta: 'Banco Itaú S/A' },
+    );
+    await importarBancosProsoft(bulk, 'prosoft.csv');
+
+    expect((await buscarBancosIndexado('do brasil', 10, true)).map((b) => b.acesso)).toContain('12641');
+    expect((await buscarBancosIndexado('xp', 10, true)).map((b) => b.acesso)).toContain('12444');
+    expect((await buscarBancosIndexado('c6', 10, true)).map((b) => b.acesso)).toContain('12644');
+    expect((await buscarBancosIndexado('caucao', 10, true)).map((b) => b.acesso)).toContain('11888');
+    expect((await buscarBancosIndexado('banco-itau', 10, true)).map((b) => b.acesso)).toContain('11836');
+    expect((await buscarBancosIndexado('banco caucao', 10, true)).map((b) => b.acesso)).toContain('11888');
   });
 });

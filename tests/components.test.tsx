@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { db } from '../src/db/database';
+import type { Banco } from '../src/types/domain';
 import { salvarTerceiroManual } from '../src/services/terceirosService';
 import { TerceiroCombobox } from '../src/components/ui/TerceiroCombobox';
 import { BancoCombobox } from '../src/components/ui/BancoCombobox';
 import { ConfirmDialog } from '../src/components/ui/ConfirmDialog';
 import { RelatoriosPage } from '../src/pages/RelatoriosPage';
 import { ImportacaoExcelPage } from '../src/pages/ImportacaoExcelPage';
+import { BancosPage } from '../src/pages/BancosPage';
 import { AppShell } from '../src/components/layout/AppShell';
 import { THEME_STORAGE_KEY } from '../src/hooks/useTheme';
 import { criarEmpresa } from '../src/services/empresasService';
@@ -146,6 +149,50 @@ describe('UI primitives', () => {
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect.mock.calls[0][0].acesso).toBe('11040');
+  });
+
+  it('preserves typed text when editing a selected bank and clears unpicked query on outside click', async () => {
+    const btg = await salvarBancoManual({ acesso: '11040', nomeConta: 'BTG Pactual' });
+
+    function Harness() {
+      const [selected, setSelected] = useState<Banco | null>(btg);
+      return (
+        <div>
+          <BancoCombobox value={selected} onSelect={setSelected} />
+          <button type="button">Fora</button>
+        </div>
+      );
+    }
+
+    render(<Harness />);
+    const input = screen.getByPlaceholderText(/buscar por acesso ou nome/i) as HTMLInputElement;
+    expect(input.value).toBe('11040 — BTG Pactual');
+
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'Itau' } });
+    expect(input.value).toBe('Itau');
+
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'Fora' }));
+    expect(input.value).toBe('');
+  });
+
+  it('shows line-level import error details in BancosPage when CSV has invalid rows', async () => {
+    const { container } = render(<BancosPage />);
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const csv = 'Acesso,Nome da conta\n11040,BTG Pactual\n,Sem acesso\n';
+    const file = new File([csv], 'prosoft.csv', { type: 'text/csv' });
+    // jsdom File may lack arrayBuffer in older environments
+    if (typeof file.arrayBuffer !== 'function') {
+      Object.defineProperty(file, 'arrayBuffer', {
+        value: async () => new TextEncoder().encode(csv).buffer,
+      });
+    }
+
+    fireEvent.change(fileInput, { target: { files: [file] } });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Linha 3:/i)).toBeInTheDocument();
+    });
   });
 });
 

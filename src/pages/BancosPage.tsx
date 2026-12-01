@@ -34,6 +34,9 @@ export function BancosPage() {
     tone: 'ok' | 'error';
     text: string;
   } | null>(null);
+  const [importErrors, setImportErrors] = useState<
+    Array<{ linha: number; motivo: string }>
+  >([]);
 
   const listagem = useLiveQuery(
     () => listarBancosPaginado(pagina, pageSize, termo, incluirInativos),
@@ -117,6 +120,7 @@ export function BancosPage() {
   const handleFileSelect = async (file: File | undefined) => {
     if (!file || importing) return;
     setImportMessage(null);
+    setImportErrors([]);
     setImporting(true);
     try {
       const [{ parsePlanilhaBancosProsoft }, buffer] = await Promise.all([
@@ -124,6 +128,7 @@ export function BancosPage() {
         file.arrayBuffer(),
       ]);
       const parsed = parsePlanilhaBancosProsoft(buffer, file.name);
+      setImportErrors(parsed.erros);
       if (parsed.registros.length === 0) {
         throw new Error('Nenhum banco válido encontrado na planilha selecionada.');
       }
@@ -142,7 +147,14 @@ export function BancosPage() {
       const extraSuffix = detalhesExtras.length ? ` (${detalhesExtras.join(' · ')})` : '';
       const texto = `Importação concluída: ${res.novos} novo(s), ${res.atualizados} atualizado(s)${extraSuffix}`;
       setImportMessage({ tone: 'ok', text: texto });
-      await logSistema('INFO', 'bancos-prosoft', texto, file.name);
+      const logDetalhes =
+        parsed.erros.length > 0
+          ? `${file.name} — ${parsed.erros
+              .slice(0, 10)
+              .map((e) => `Linha ${e.linha}: ${e.motivo}`)
+              .join('; ')}`
+          : file.name;
+      await logSistema('INFO', 'bancos-prosoft', texto, logDetalhes);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Falha ao importar planilha de bancos';
       setImportMessage({ tone: 'error', text: msg });
@@ -216,6 +228,22 @@ export function BancosPage() {
             }`}
           >
             {importMessage.text}
+          </div>
+        )}
+
+        {importErrors.length > 0 && (
+          <div className="space-y-1 rounded-lg border border-warn/25 bg-warn-soft px-4 py-3 text-xs text-warn-text">
+            <div className="font-medium">Linhas ignoradas na importação:</div>
+            <ul className="space-y-0.5 font-mono">
+              {importErrors.slice(0, 10).map((err, idx) => (
+                <li key={`${err.linha}-${idx}`}>
+                  Linha {err.linha}: {err.motivo}
+                </li>
+              ))}
+            </ul>
+            {importErrors.length > 10 && (
+              <div>... e mais {importErrors.length - 10} linha(s)</div>
+            )}
           </div>
         )}
       </div>

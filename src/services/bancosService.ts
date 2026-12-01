@@ -178,19 +178,22 @@ export async function buscarBancosIndexado(
         .toArray(),
     );
 
-    const queryTokens = norm.split(' ').filter((w) => w.length >= 2);
-    if (queryTokens.length > 0 && results.size < limite) {
-      const candidates = await db.bancos
-        .where('tokens')
-        .startsWith(queryTokens[0])
-        .filter(matchesFilter)
-        .limit(limite * 4)
+    const queryParts = norm
+      .split(/[^A-Z0-9]+/)
+      .filter((w) => w.length > 0);
+    if (queryParts.length > 0 && results.size < limite) {
+      const all = await db.bancos
+        .orderBy('acesso')
+        .filter((b) => {
+          if (!matchesFilter(b)) return false;
+          const haystack = `${b.acesso} ${b.nomeNormalizado}`
+            .toUpperCase()
+            .replace(/[^A-Z0-9]+/g, ' ');
+          return queryParts.every((part) => haystack.includes(part));
+        })
+        .limit(limite)
         .toArray();
-      addItems(
-        candidates.filter((b) =>
-          queryTokens.every((qt) => b.nomeNormalizado.includes(qt)),
-        ),
-      );
+      addItems(all);
     }
   }
 
@@ -225,3 +228,4 @@ export async function listarBancosPaginado(
     total: found.length,
   };
 }
+

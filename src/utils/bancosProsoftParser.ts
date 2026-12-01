@@ -18,23 +18,23 @@ export interface BancoProsoftParseResult {
   duplicadosNoArquivo: number;
 }
 
-const ACESSO_ALIASES = new Set([
-  'acesso',
-  'codigo',
-  'cod',
-  'cod acesso',
-  'codigo acesso',
-  'conta acesso',
-]);
+const ACESSO_PRIORITY: Record<string, number> = {
+  acesso: 100,
+  'cod acesso': 90,
+  'codigo acesso': 90,
+  'conta acesso': 85,
+  codigo: 50,
+  cod: 40,
+};
 
-const NOME_ALIASES = new Set([
-  'nome da conta',
-  'nome conta',
-  'nome',
-  'descricao',
-  'banco',
-  'conta',
-]);
+const NOME_PRIORITY: Record<string, number> = {
+  'nome da conta': 100,
+  'nome conta': 95,
+  descricao: 70,
+  banco: 65,
+  nome: 55,
+  conta: 30,
+};
 
 function normalizeHeader(cell: unknown): string {
   return normalizeText(String(cell ?? ''))
@@ -55,35 +55,7 @@ function decodeCsvBuffer(buffer: ArrayBuffer): string {
   return text.replace(/^\uFEFF/, '');
 }
 
-function countUnquoted(line: string, sep: string): number {
-  let count = 0;
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (!inQuotes && ch === sep) {
-      count++;
-    }
-  }
-  return count;
-}
-
-function parseCsvRows(text: string): string[][] {
-  const firstNonEmpty =
-    text
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .find((l) => l.length > 0) ?? '';
-  const sep =
-    countUnquoted(firstNonEmpty, ';') > countUnquoted(firstNonEmpty, ',')
-      ? ';'
-      : ',';
-
+function parseCsvWithDelimiter(text: string, sep: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -102,7 +74,7 @@ function parseCsvRows(text: string): string[][] {
       } else {
         field += ch;
       }
-    } else if (ch === '"') {
+    } else if (ch === '"' && field.length === 0) {
       inQuotes = true;
     } else if (ch === sep) {
       row.push(field);
@@ -130,52 +102,105 @@ function parseCsvRows(text: string): string[][] {
   return rows;
 }
 
-function extractSheetRows(buffer: ArrayBuffer, filename: string): unknown[][] {
+interface HeaderMatch {
+  headerRowIdx: number;
+  acessoCol: number;
+  nomeCol: number;
+  score: number;
+}
+
+function findHeader(rows: unknown[][]): HeaderMatch | null {
+  const scanLimit = Math.min(rows.length, 10);
+  for (let r = 0; r < scanLimit; r++) {
+    const cells = rows[r] ?? [];
+    let bestAcessoCol = -1;
+    let bestAcessoPrio = 0;
+    let bestNomeCol = -1;
+    let bestNomePrio = 0;
+
+    for (let c = 0; c < cells.length; c++) {
+      const h = normalizeHeader(cells[c]);
+      const aPrio = ACESSO_PRIORITY[h] ?? 0;
+      const nPrio = NOME_PRIORITY[h] ?? 0;
+      if (aPrio > bestAcessoPrio) {
+        bestAcessoPrio = aPrio;
+        bestAcessoCol = c;
+      }
+      if (nPrio > bestNomePrio && c !== bestAcessoCol) {
+        bestNomePrio = nPrio;
+        bestNomeCol = c;
+      }
+    }
+
+    // Re-evaluate nomeCol in case bestAcessoCol shifted later in the same row
+    if (bestAcessoCol !== -1) {
+      bestNomeCol = -1;
+      bestNomePrio = 0;
+      for (let c = 0; c < cells.length; c++) {
+        if (c === bestAcessoCol) continue;
+        const h = normalizeHeader(cells[c]);
+        const nPrio = NOME_PRIORITY[h] ?? 0;
+        if (nPrio > bestNomePrio) {
+          bestNomePrio = nPrio;
+          bestNomeCol = c;
+        }
+      }
+    }
+
+    if (bestAcessoCol !== -1 && bestNomeCol !== -1) {
+      return {
+        headerRowIdx: r,
+        acessoCol: bestAcessoCol,
+        nomeCol: bestNomeCol,
+        score: bestAcessoPrio + bestNomePrio,
+      };
+    }
+  }
+  return null;
+}
+
+function extractRowsAndHeader(
+  buffer: ArrayBuffer,
+  filename: string,
+): { rows: unknown[][]; header: HeaderMatch | null } {
   const lower = filename.toLowerCase();
   if (lower.endsWith('.csv') || lower.endsWith('.txt')) {
-    return parseCsvRows(decodeCsvBuffer(buffer));
+    const text = decodeCsvBuffer(buffer);
+    const semiRows = parseCsvWithDelimiter(text, ';');
+    const commaRows = parseCsvWithDelimiter(text, ',');
+    const semiHeader = findHeader(semiRows);
+    const commaHeader = findHeader(commaRows);
+
+    if (semiHeader && (!commaHeader || semiHeader.score >= commaHeader.score)) {
+      return { rows: semiRows, header: semiHeader };
+    }
+    if (commaHeader) {
+      return { rows: commaRows, header: commaHeader };
+    }
+    return { rows: commaRows, header: null };
   }
+
   const wb = XLSX.read(buffer, { type: 'array' });
   const firstName = wb.SheetNames[0];
-  if (!firstName) return [];
+  if (!firstName) return { rows: [], header: null };
   const sheet = wb.Sheets[firstName];
-  return XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: '' });
+  const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: '' });
+  return { rows, header: findHeader(rows) };
 }
 
 export function parsePlanilhaBancosProsoft(
   buffer: ArrayBuffer,
   filename: string,
 ): BancoProsoftParseResult {
-  const rows = extractSheetRows(buffer, filename);
+  const { rows, header } = extractRowsAndHeader(buffer, filename);
 
-  let headerRowIdx = -1;
-  let acessoCol = -1;
-  let nomeCol = -1;
-
-  const scanLimit = Math.min(rows.length, 10);
-  for (let r = 0; r < scanLimit; r++) {
-    const cells = rows[r] ?? [];
-    let foundAcesso = -1;
-    let foundNome = -1;
-    for (let c = 0; c < cells.length; c++) {
-      const h = normalizeHeader(cells[c]);
-      if (foundAcesso === -1 && ACESSO_ALIASES.has(h)) foundAcesso = c;
-      else if (foundNome === -1 && NOME_ALIASES.has(h)) foundNome = c;
-    }
-    if (foundAcesso !== -1 && foundNome !== -1) {
-      headerRowIdx = r;
-      acessoCol = foundAcesso;
-      nomeCol = foundNome;
-      break;
-    }
-  }
-
-  if (headerRowIdx === -1) {
+  if (!header) {
     throw new Error(
       'Cabeçalho não reconhecido. A planilha do Prosoft deve conter as colunas "Acesso" e "Nome da conta".',
     );
   }
 
+  const { headerRowIdx, acessoCol, nomeCol } = header;
   const map = new Map<string, BancoProsoftRow>();
   const erros: BancoProsoftParseError[] = [];
   let totalLinhasLidas = 0;

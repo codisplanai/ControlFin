@@ -21,11 +21,15 @@ export function BancoCombobox({
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+  const userEditingRef = useRef(false);
+  const valueRef = useRef(value);
+  valueRef.current = value;
 
   useEffect(() => {
     if (value) {
+      userEditingRef.current = false;
       setQuery(`${value.acesso} — ${value.nomeConta}`);
-    } else {
+    } else if (!userEditingRef.current) {
       setQuery('');
     }
   }, [value]);
@@ -52,6 +56,10 @@ export function BancoCombobox({
     const onDocClick = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
+        if (!valueRef.current) {
+          userEditingRef.current = false;
+          setQuery('');
+        }
       }
     };
     document.addEventListener('mousedown', onDocClick);
@@ -59,6 +67,7 @@ export function BancoCombobox({
   }, []);
 
   const pick = (item: Banco) => {
+    userEditingRef.current = false;
     onSelect(item);
     setOpen(false);
   };
@@ -82,6 +91,10 @@ export function BancoCombobox({
       if (results[activeIndex]) pick(results[activeIndex]);
     } else if (e.key === 'Escape') {
       setOpen(false);
+      if (!value) {
+        userEditingRef.current = false;
+        setQuery('');
+      }
     }
   };
 
@@ -99,6 +112,7 @@ export function BancoCombobox({
           placeholder={placeholder}
           onFocus={() => setOpen(true)}
           onChange={(e) => {
+            userEditingRef.current = true;
             setQuery(e.target.value);
             setOpen(true);
             if (value) onSelect(null);
