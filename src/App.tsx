@@ -8,6 +8,7 @@ import { AppShell, type AppRoute } from './components/layout/AppShell';
 import { DashboardPage } from './pages/DashboardPage';
 import { EmpresasPage } from './pages/EmpresasPage';
 import { TerceirosPage } from './pages/TerceirosPage';
+import { BancosPage } from './pages/BancosPage';
 import { TitulosPage } from './pages/TitulosPage';
 import { BaixasPage } from './pages/BaixasPage';
 import { ImportacaoExcelPage } from './pages/ImportacaoExcelPage';
@@ -107,6 +108,7 @@ export function App() {
       )}
       {route === 'empresas' && <EmpresasPage empresaAtivaId={empresaAtiva?.id ?? null} />}
       {route === 'terceiros' && <TerceirosPage />}
+      {route === 'bancos' && <BancosPage />}
       {route === 'duplicatas' && (
         <TitulosPage tipo="PAGAR" empresaAtiva={empresaAtiva} />
       )}

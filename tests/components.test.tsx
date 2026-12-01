@@ -3,12 +3,14 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { db } from '../src/db/database';
 import { salvarTerceiroManual } from '../src/services/terceirosService';
 import { TerceiroCombobox } from '../src/components/ui/TerceiroCombobox';
+import { BancoCombobox } from '../src/components/ui/BancoCombobox';
 import { ConfirmDialog } from '../src/components/ui/ConfirmDialog';
 import { RelatoriosPage } from '../src/pages/RelatoriosPage';
 import { ImportacaoExcelPage } from '../src/pages/ImportacaoExcelPage';
 import { AppShell } from '../src/components/layout/AppShell';
 import { THEME_STORAGE_KEY } from '../src/hooks/useTheme';
 import { criarEmpresa } from '../src/services/empresasService';
+import { alternarAtivoBanco, salvarBancoManual } from '../src/services/bancosService';
 
 describe('UI primitives', () => {
   beforeEach(async () => {
@@ -121,6 +123,29 @@ describe('UI primitives', () => {
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
 
     unmount();
+  });
+
+  it('selects active bank via keyboard navigation on BancoCombobox and hides inactive banks', async () => {
+    await salvarBancoManual({ acesso: '11040', nomeConta: 'BTG Pactual' });
+    await salvarBancoManual({ acesso: '11048', nomeConta: 'Banco Itau' });
+    await alternarAtivoBanco('11048');
+
+    const onSelect = vi.fn();
+    render(<BancoCombobox value={null} onSelect={onSelect} />);
+    const input = screen.getByPlaceholderText(/buscar por acesso ou nome/i);
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: '1104' } });
+
+    await waitFor(() => {
+      expect(screen.getByText(/BTG Pactual/i)).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/Banco Itau/i)).not.toBeInTheDocument();
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect.mock.calls[0][0].acesso).toBe('11040');
   });
 });
 

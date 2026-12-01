@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   Building2,
   Users,
+  Landmark,
   FileText,
   RotateCcw,
   FileSpreadsheet,
@@ -23,6 +24,7 @@ export type AppRoute =
   | 'dashboard'
   | 'empresas'
   | 'terceiros'
+  | 'bancos'
   | 'duplicatas'
   | 'devolucoes'
   | 'importar-excel'
@@ -59,6 +61,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Base e segurança',
     items: [
       { id: 'terceiros', label: 'Cadastro de terceiros', icon: Users },
+      { id: 'bancos', label: 'Cadastro de bancos', icon: Landmark },
       { id: 'empresas', label: 'Empresas', icon: Building2 },
       { id: 'backup', label: 'Backup e restauração', icon: DatabaseBackup },
       { id: 'diagnostico', label: 'Diagnóstico PWA', icon: Activity },

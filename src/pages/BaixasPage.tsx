@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CheckCircle2, History, RotateCcw, Search, X } from 'lucide-react';
-import type { Baixa, Empresa, StatusParcela, TipoMovimento } from '../types/domain';
+import type { Baixa, Banco, Empresa, StatusParcela, TipoMovimento } from '../types/domain';
 import { listarParcelasFiltradas, type ParcelaComTitulo } from '../services/titulosService';
 import {
   estornarBaixa,
@@ -12,6 +12,7 @@ import { formatCentsToBRL } from '../utils/money';
 import { formatDateBR, todayISO } from '../utils/dates';
 import { MoneyInput } from '../components/ui/MoneyInput';
 import { DateInput } from '../components/ui/DateInput';
+import { BancoCombobox } from '../components/ui/BancoCombobox';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { Pagination } from '../components/ui/Pagination';
 
@@ -31,6 +32,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
   const [baixaTarget, setBaixaTarget] = useState<ParcelaComTitulo | null>(null);
   const [dataOperacao, setDataOperacao] = useState(todayISO());
   const [valorBaixaCents, setValorBaixaCents] = useState(0);
+  const [bancoSelecionado, setBancoSelecionado] = useState<Banco | null>(null);
   const [usarAjuste, setUsarAjuste] = useState(false);
   const [observacao, setObservacao] = useState('');
   const [erro, setErro] = useState<string | null>(null);
@@ -47,6 +49,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
   useEffect(() => {
     setPagina(1);
     setBaixaTarget(null);
+    setBancoSelecionado(null);
     setHistoricoTarget(null);
     setEstornoAlvo(null);
     setErro(null);
@@ -79,6 +82,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
     setBaixaTarget(row);
     setDataOperacao(todayISO());
     setValorBaixaCents(row.parcela.saldoCentavos);
+    setBancoSelecionado(null);
     setUsarAjuste(false);
     setObservacao('');
     setErro(null);
@@ -96,6 +100,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
         dataOperacao,
         valorCentavos: valorBaixaCents,
         tipoOperacao: usarAjuste ? 'AJUSTE' : 'BAIXA',
+        bancoAcesso: bancoSelecionado?.acesso,
         observacao,
       });
       setSucesso(
@@ -386,6 +391,16 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
               </div>
             </div>
 
+            <div>
+              <label className="mb-1 block text-xs font-medium text-ink-2">
+                Banco / Conta (opcional)
+              </label>
+              <BancoCombobox
+                value={bancoSelecionado}
+                onSelect={setBancoSelecionado}
+              />
+            </div>
+
             <label className="flex items-start gap-2 text-xs text-ink-2">
               <input
                 type="checkbox"
@@ -469,6 +484,7 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
                     <tr>
                       <th className="px-3 py-2 font-medium">Data</th>
                       <th className="px-3 py-2 font-medium">Tipo</th>
+                      <th className="px-3 py-2 font-medium">Banco</th>
                       <th className="px-3 py-2 text-right font-medium">Valor</th>
                       <th className="px-3 py-2 font-medium">Observação</th>
                       <th className="px-3 py-2 text-right font-medium">Ação</th>
@@ -486,6 +502,16 @@ export function BaixasPage({ empresaAtiva }: BaixasPageProps) {
                         <td className="px-3 py-2 font-medium">
                           {b.tipoOperacao}
                           {b.estornada === 1 ? ' (Estornada)' : ''}
+                        </td>
+                        <td className="px-3 py-2">
+                          {b.bancoAcesso ? (
+                            <span>
+                              <span className="font-mono">{b.bancoAcesso}</span>
+                              {b.bancoNomeSnapshot ? ` — ${b.bancoNomeSnapshot}` : ''}
+                            </span>
+                          ) : (
+                            '—'
+                          )}
                         </td>
                         <td className="px-3 py-2 text-right tabular-nums">
                           {formatCentsToBRL(b.valorCentavos)}
