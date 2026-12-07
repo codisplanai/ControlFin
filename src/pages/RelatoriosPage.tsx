@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Download, FileText, Play } from 'lucide-react';
 import type { Empresa, StatusParcela, Terceiro } from '../types/domain';
 import {
+  buildR3ProsoftExport,
   gerarRelatorio,
   type RelatorioResultado,
   type TipoRelatorio,
@@ -71,10 +72,32 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
     setExporting(true);
     setErro(null);
     try {
-      const totalItens = resultado.gruposFornecedores.reduce(
-        (acc, g) => acc + g.itens.length,
-        0,
-      );
+      const payload =
+        resultado.tipo === 'R3_PAGAS'
+          ? buildR3ProsoftExport(resultado.gruposFornecedores)
+          : {
+              tituloAba: resultado.tituloAba,
+              headers: resultado.colunas,
+              rows: resultado.linhas.map((l) => l.celulas),
+              totalRow: resultado.linhaTotal,
+              resumoFornecedores: {
+                headers: ['Código', 'CNPJ / CPF', 'Fornecedor', 'Qtd. Títulos', 'Total (R$)'],
+                rows: resultado.gruposFornecedores.map((g) => [
+                  g.terceiroCodigo,
+                  g.terceiroDoc,
+                  g.terceiroNome,
+                  g.itens.length,
+                  Math.round(g.totalCentavos) / 100,
+                ]),
+                totalRow: [
+                  'TOTAL GERAL',
+                  '',
+                  `${resultado.gruposFornecedores.length} fornecedor(es)`,
+                  resultado.gruposFornecedores.reduce((acc, g) => acc + g.itens.length, 0),
+                  Math.round(resultado.totalCentavos) / 100,
+                ],
+              },
+            };
       const buffer = await new Promise<ArrayBuffer>((resolve, reject) => {
         const worker = new Worker(
           new URL('../workers/excel.worker.ts', import.meta.url),
@@ -92,27 +115,7 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
         worker.postMessage({
           id: crypto.randomUUID(),
           type: 'BUILD_REPORT',
-          tituloAba: resultado.tituloAba,
-          headers: resultado.colunas,
-          rows: resultado.linhas.map((l) => l.celulas),
-          totalRow: resultado.linhaTotal,
-          resumoFornecedores: {
-            headers: ['Código', 'CNPJ / CPF', 'Fornecedor', 'Qtd. Títulos', 'Total (R$)'],
-            rows: resultado.gruposFornecedores.map((g) => [
-              g.terceiroCodigo,
-              g.terceiroDoc,
-              g.terceiroNome,
-              g.itens.length,
-              Math.round(g.totalCentavos) / 100,
-            ]),
-            totalRow: [
-              'TOTAL GERAL',
-              '',
-              `${resultado.gruposFornecedores.length} fornecedor(es)`,
-              totalItens,
-              Math.round(resultado.totalCentavos) / 100,
-            ],
-          },
+          ...payload,
         });
       });
 

@@ -78,6 +78,42 @@ function centsToExcelNum(cents: number): number {
   return Math.round(cents) / 100;
 }
 
+const PROSOFT_R3_CONTA_DEBITO = '20100';
+const PROSOFT_R3_CONTA_CAIXA = '11002';
+const PROSOFT_R3_HEADERS = [
+  'Data',
+  'Conta Debito (fixa)',
+  'Terceiro (codigo de terceiro)',
+  'Conta Credito (banco ou caixa)',
+  'Historico (Pago dupl.n. "completa com numero da duplicata")',
+  'Valor',
+];
+
+export function buildR3ProsoftExport(gruposFornecedores: RelatorioGrupoFornecedor[]): {
+  tituloAba: string;
+  headers: string[];
+  rows: Array<Array<string | number>>;
+} {
+  const rows: Array<Array<string | number>> = [];
+  for (const grupo of gruposFornecedores) {
+    for (const item of grupo.itens) {
+      rows.push([
+        item.pagamento,
+        PROSOFT_R3_CONTA_DEBITO,
+        grupo.terceiroCodigo,
+        item.codigoCtb || PROSOFT_R3_CONTA_CAIXA,
+        item.nFatura ? `Pago dupl.n. ${item.nFatura}` : 'Pago dupl.n.',
+        centsToExcelNum(item.valorCentavos),
+      ]);
+    }
+  }
+  return {
+    tituloAba: 'Plan1',
+    headers: [...PROSOFT_R3_HEADERS],
+    rows,
+  };
+}
+
 function formatNFatura(numeroNf: string, fatura: string): string {
   const nf = numeroNf.trim();
   const fat = fatura.trim();

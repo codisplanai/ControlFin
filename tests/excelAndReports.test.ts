@@ -12,7 +12,7 @@ import {
   buildModeloDevolucoesWorkbook,
   buildRelatorioWorkbook,
 } from '../src/workers/excelCore';
-import { gerarRelatorio } from '../src/services/relatoriosService';
+import { gerarRelatorio, buildR3ProsoftExport } from '../src/services/relatoriosService';
 import { gerarRelatorioPdfBuffer } from '../src/utils/reportPdf';
 
 describe('excelCore and relatoriosService', () => {
@@ -169,7 +169,7 @@ describe('excelCore and relatoriosService', () => {
       r1.linhas.map((l) => l.celulas),
       r1.linhaTotal,
     );
-    const outWb = XLSX.read(xlsxBuf, { type: 'array' });
+    const outWb = XLSX.read(xlsxBuf, { type: 'array', cellNF: true });
     const outSheet = outWb.Sheets[r1.tituloAba];
     const valorCell = outSheet['H2'];
     expect(typeof valorCell.v).toBe('number');
@@ -283,7 +283,7 @@ describe('excelCore and relatoriosService', () => {
         totalRow: ['TOTAL GERAL', '', '', 4, r1.totalCentavos / 100],
       },
     );
-    const outWb = XLSX.read(xlsxBuf, { type: 'array' });
+    const outWb = XLSX.read(xlsxBuf, { type: 'array', cellNF: true });
     expect(outWb.SheetNames).toContain('Resumo por Fornecedor');
 
     const pdfBuf = gerarRelatorioPdfBuffer(r1);
@@ -327,6 +327,63 @@ describe('excelCore and relatoriosService', () => {
     expect(detailRows[0].celulas[bancoIdx]).toBe('11040 — BTG Pactual');
     expect(detailRows[1].celulas[bancoIdx]).toBe('');
     expect(r3.gruposFornecedores[0].itens.map((i) => i.codigoCtb)).toEqual(['11040', '']);
+  });
+
+  it('builds Prosoft R3 workbook with single Plan1 sheet, fixed debit 20100, Caixa 11002 fallback and no totals', async () => {
+    await salvarBancoManual({ acesso: '11040', nomeConta: 'BTG Pactual' });
+    const t = await criarTituloComParcelas({
+      empresaId: desingId,
+      tipo: 'PAGAR',
+      terceiroCodigo: '001234',
+      dataEmissao: '2026-11-01',
+      numeroNf: '182019',
+      valorTotalCentavos: 300000,
+      parcelas: [
+        { numeroFatura: '001/002', vencimento: '2026-11-26', valorCentavos: 150000 },
+        { numeroFatura: '002/002', vencimento: '2026-12-26', valorCentavos: 150000 },
+      ],
+    });
+
+    await registrarBaixa({
+      parcelaId: t.parcelas[0].id,
+      dataOperacao: '2026-11-10',
+      valorCentavos: 100000,
+      bancoAcesso: '11040',
+    });
+    await registrarBaixa({
+      parcelaId: t.parcelas[1].id,
+      dataOperacao: '2026-11-12',
+      valorCentavos: 50000,
+    });
+
+    const r3 = await gerarRelatorio('R3_PAGAS', { empresaId: desingId });
+    const prosoft = buildR3ProsoftExport(r3.gruposFornecedores);
+    const xlsxBuf = buildRelatorioWorkbook(prosoft.tituloAba, prosoft.headers, prosoft.rows);
+    const outWb = XLSX.read(xlsxBuf, { type: 'array', cellNF: true });
+
+    expect(outWb.SheetNames).toEqual(['Plan1']);
+    const ws = outWb.Sheets['Plan1'];
+    const aoa = XLSX.utils.sheet_to_json<Array<string | number>>(ws, { header: 1, defval: '' });
+
+    expect(aoa).toEqual([
+      [
+        'Data',
+        'Conta Debito (fixa)',
+        'Terceiro (codigo de terceiro)',
+        'Conta Credito (banco ou caixa)',
+        'Historico (Pago dupl.n. "completa com numero da duplicata")',
+        'Valor',
+      ],
+      ['10/11/2026', '20100', '001234', '11040', 'Pago dupl.n. 182019/1', 1000],
+      ['12/11/2026', '20100', '001234', '11002', 'Pago dupl.n. 182019/2', 500],
+    ]);
+
+    expect(ws['B2'].t).toBe('s');
+    expect(ws['C2'].t).toBe('s');
+    expect(ws['D2'].t).toBe('s');
+    expect(ws['D3'].t).toBe('s');
+    expect(ws['F2'].t).toBe('n');
+    expect(ws['F2'].z).toBe('#,##0.00');
   });
 });
 
