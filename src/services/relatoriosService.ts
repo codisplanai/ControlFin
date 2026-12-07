@@ -50,7 +50,7 @@ export interface RelatorioResultado {
   tituloPdf: string;
   tituloAba: string;
   periodoTexto: string;
-  empresaCabecalho: { label: string; cnpj?: string };
+  empresaCabecalho: { codigo?: string; label: string; cnpj?: string };
   rotuloTotalFornecedor: string;
   rotuloTotalGeral: string;
   colunas: string[];
@@ -112,6 +112,18 @@ export function buildR3ProsoftExport(gruposFornecedores: RelatorioGrupoFornecedo
     headers: [...PROSOFT_R3_HEADERS],
     rows,
   };
+}
+
+export function buildRelatorioFilename(
+  resultado: Pick<RelatorioResultado, 'tipo' | 'empresaCabecalho'>,
+  ext: 'xlsx' | 'pdf',
+  dateStr = todayISO(),
+): string {
+  const rawPrefix = resultado.empresaCabecalho.codigo?.trim();
+  const prefix = rawPrefix
+    ? rawPrefix.replace(/[\\/:*?"<>|]+/g, '_')
+    : 'CONSOLIDADO';
+  return `${prefix} - ${resultado.tipo.toLowerCase()}-${dateStr}.${ext}`;
 }
 
 function formatNFatura(numeroNf: string, fatura: string): string {
@@ -221,6 +233,7 @@ export async function gerarRelatorio(
   const empresaCabecalho = consolidado
     ? { label: 'TODAS AS EMPRESAS (CONSOLIDADO)', cnpj: undefined }
     : {
+        codigo: empresaAtiva?.codigo,
         label: empresaAtiva
           ? `${empresaAtiva.codigo} - ${empresaAtiva.razaoSocial}`
           : 'Empresa não identificada',

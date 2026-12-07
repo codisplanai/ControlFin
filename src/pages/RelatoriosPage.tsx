@@ -3,6 +3,7 @@ import { Download, FileText, Play } from 'lucide-react';
 import type { Empresa, StatusParcela, Terceiro } from '../types/domain';
 import {
   buildR3ProsoftExport,
+  buildRelatorioFilename,
   gerarRelatorio,
   type RelatorioResultado,
   type TipoRelatorio,
@@ -125,8 +126,7 @@ export function RelatoriosPage({ empresaAtiva }: RelatoriosPageProps) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      const slug = resultado.tipo.toLowerCase();
-      a.download = `controlfin-${slug}-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      a.download = buildRelatorioFilename(resultado, 'xlsx');
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {

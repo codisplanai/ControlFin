@@ -12,7 +12,11 @@ import {
   buildModeloDevolucoesWorkbook,
   buildRelatorioWorkbook,
 } from '../src/workers/excelCore';
-import { gerarRelatorio, buildR3ProsoftExport } from '../src/services/relatoriosService';
+import {
+  gerarRelatorio,
+  buildR3ProsoftExport,
+  buildRelatorioFilename,
+} from '../src/services/relatoriosService';
 import { gerarRelatorioPdfBuffer } from '../src/utils/reportPdf';
 
 describe('excelCore and relatoriosService', () => {
@@ -384,6 +388,27 @@ describe('excelCore and relatoriosService', () => {
     expect(ws['D3'].t).toBe('s');
     expect(ws['F2'].t).toBe('n');
     expect(ws['F2'].z).toBe('#,##0.00');
+  });
+
+  it('formats report download filenames with company code, CONSOLIDADO fallback and sanitization', async () => {
+    const r3 = await gerarRelatorio('R3_PAGAS', { empresaId: desingId });
+    expect(r3.empresaCabecalho.codigo).toBe('001');
+    expect(buildRelatorioFilename(r3, 'xlsx', '2026-12-07')).toBe('001 - r3_pagas-2026-12-07.xlsx');
+    expect(buildRelatorioFilename(r3, 'pdf', '2026-12-07')).toBe('001 - r3_pagas-2026-12-07.pdf');
+
+    const r3Cons = await gerarRelatorio('R3_PAGAS', { empresaId: desingId, consolidado: true });
+    expect(r3Cons.empresaCabecalho.codigo).toBeUndefined();
+    expect(buildRelatorioFilename(r3Cons, 'xlsx', '2026-12-07')).toBe(
+      'CONSOLIDADO - r3_pagas-2026-12-07.xlsx',
+    );
+
+    expect(
+      buildRelatorioFilename(
+        { tipo: 'R1_A_PAGAR', empresaCabecalho: { codigo: '00/93:*', label: '' } },
+        'pdf',
+        '2026-12-07',
+      ),
+    ).toBe('00_93_ - r1_a_pagar-2026-12-07.pdf');
   });
 });
 

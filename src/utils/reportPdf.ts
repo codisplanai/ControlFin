@@ -1,5 +1,9 @@
 import { jsPDF } from 'jspdf';
-import type { RelatorioGrupoFornecedor, RelatorioResultado } from '../services/relatoriosService';
+import {
+  buildRelatorioFilename,
+  type RelatorioGrupoFornecedor,
+  type RelatorioResultado,
+} from '../services/relatoriosService';
 import { formatCentsPlainBR } from './money';
 
 const PAGE_W = 210;
@@ -180,9 +184,7 @@ export function baixarRelatorioPdf(resultado: RelatorioResultado): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `controlfin-${resultado.tipo.toLowerCase()}-${new Date()
-    .toISOString()
-    .slice(0, 10)}.pdf`;
+  a.download = buildRelatorioFilename(resultado, 'pdf');
   a.click();
   URL.revokeObjectURL(url);
 }
